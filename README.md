@@ -8,9 +8,9 @@ while keeping them close to the original. It is a work in progress that improves
 LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF for llama.cpp.
 They load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extra software.
 
-Most LayerFit builds so far are MLX: [115 builds across 37 models](https://huggingface.co/models?author=netprojects&search=LayerFit).
-In 39 same-size comparisons on 15 models, LayerFit stayed closer to the original than the
-standard build every time. See [RESULTS.md](RESULTS.md).
+Most LayerFit builds so far are MLX, and new ones are added all the time:
+[all LayerFit builds](https://huggingface.co/models?author=netprojects&search=LayerFit). In every same-size comparison in
+[RESULTS.md](RESULTS.md), LayerFit stayed closer to the original than the standard build.
 
 This repository documents the method. Our scripts and tuned settings are not public.
 

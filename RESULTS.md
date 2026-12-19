@@ -30,10 +30,10 @@ Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Laye
 [MLX 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-3bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
 
-## MLX builds across 15 models (made before v3)
+## MLX builds made before v3
 
-39 comparisons with a standard MLX build of the same size. LayerFit stayed closer to the original in every
-one. The median reduction in KL divergence is 41%.
+Compared with a standard MLX build of the same size. LayerFit stayed closer to the original in every
+comparison below; the median KL reduction is 41%.
 
 | Model | Size class | Standard, same next token | LayerFit, same next token | LayerFit KL |
 |---|---|---|---|---|
@@ -85,5 +85,5 @@ from the model cards on Hugging Face, which describe each test.
 - † Measured on chat replies. The 2.5-bit Gemma 4 31B build was also tuned by distillation from the original.
 - ‡ Compared with Thinking Machines' own code.
 
-LayerFit has 115 MLX builds across 37 models, including fine-tunes that reuse the recipe of their base model:
+More builds, including fine-tunes that reuse the recipe of their base model:
 [all LayerFit builds](https://huggingface.co/models?author=netprojects&search=LayerFit).
