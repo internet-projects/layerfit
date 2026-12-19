@@ -30,4 +30,60 @@ Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Laye
 [MLX 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-3bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
 
-Earlier models were built with LayerFit v1 or v2; their cards on Hugging Face show their own tables.
+## MLX builds across 15 models (made before v3)
+
+39 comparisons with a standard MLX build of the same size. LayerFit stayed closer to the original in every
+one. The median reduction in KL divergence is 41%.
+
+| Model | Size class | Standard, same next token | LayerFit, same next token | LayerFit KL |
+|---|---|---|---|---|
+| Qwen3.8-27B | 4-bit | 92.7% | **94.0%** | 38% lower |
+| Qwen3.8-27B | 3-bit | 84.4% | **88.6%** | 38% lower |
+| Qwen3.8-27B | 2.5-bit | 75.9% | **83.4%** | 52% lower |
+| Qwen3.8-27B | 2-bit | 68.2% | **76.7%** | 46% lower |
+| Qwen-Concept-27B | 4-bit | 92.6% | **93.9%** | 37% lower |
+| Qwen-Concept-27B | 3-bit | 84.4% | **88.6%** | 38% lower |
+| Qwen-Concept-27B | 2.5-bit | 75.8% | **83.3%** | 52% lower |
+| Qwen-Concept-27B | 2-bit | 68.1% | **76.7%** | 46% lower |
+| Arete-27B | 4-bit | 92.5% | **93.7%** | 32% lower |
+| Arete-27B | 3-bit | 84.6% | **88.4%** | 37% lower |
+| Arete-27B | 2.5-bit | 76.2% | **83.6%** | 55% lower |
+| Arete-27B | 2-bit | 68.3% | **77.2%** | 47% lower |
+| DaisyRose-27B | 4-bit | 93.0% | **94.0%** | 34% lower |
+| DaisyRose-27B | 3-bit | 84.5% | **88.8%** | 39% lower |
+| DaisyRose-27B | 2.5-bit | 76.0% | **83.4%** | 52% lower |
+| gemma-4-31B-it† | 4-bit | 93.3% | **94.5%** | 27% lower |
+| gemma-4-31B-it† | 3-bit | 84.9% | **88.8%** | 41% lower |
+| gemma-4-31B-it† | 2.5-bit | 77.5% | **87.1%** | 64% lower |
+| Qwen3.6-35B-A3B | 4-bit | 95.1% | **95.2%** | 4% lower |
+| Qwen3.6-35B-A3B | 3-bit | 80.4% | **91.1%** | 80% lower |
+| Qwen3.6-35B-A3B | 2.5-bit | 82.3% | **85.7%** | 35% lower |
+| Qwen3.6-35B-A3B | 2-bit | 73.9% | **75.0%** | 11% lower |
+| Hy-MT3-30B-A3B | 4-bit | 90.4% | **91.6%** | 38% lower |
+| Hy-MT3-30B-A3B | 3-bit | 81.5% | **86.1%** | 39% lower |
+| gemma-4-26B-A4B-it† | 4-bit | 89.3% | **94.2%** | 69% lower |
+| gemma-4-26B-A4B-it† | 3-bit | 75.4% | **88.6%** | 78% lower |
+| gemma-4-26B-A4B-it† | 2.5-bit | 64.7% | **82.1%** | 69% lower |
+| Inkling-2-Mini‡ | 4-bit | 95.9% | **98.6%** | 92% lower |
+| Inkling-2-Mini‡ | 3-bit | 95.5% | **95.9%** | 63% lower |
+| Inkling-2-Mini‡ | 2.5-bit | 87.5% | **91.0%** | 65% lower |
+| gemma-4-12B-it† | 4-bit | 87.3% | **90.2%** | 37% lower |
+| Qwen3.5-9B | 3-bit | 77.2% | **84.0%** | 52% lower |
+| Ornith-1.5-9B | 4-bit | 87.6% | **90.0%** | 38% lower |
+| Ornith-1.5-9B | 3-bit | 72.5% | **80.7%** | 56% lower |
+| SenseNova-Loop-9B | 4-bit | 87.5% | **89.1%** | 20% lower |
+| SenseNova-Loop-9B | 3-bit | 72.5% | **80.3%** | 53% lower |
+| Qwen3.5-4B | 4-bit | 88.4% | **89.7%** | 18% lower |
+| Qwen3.5-4B | 3-bit | 72.8% | **79.0%** | 41% lower |
+| Nemotron-Dory-1.0-4B | 3-bit | 68.8% | **75.0%** | 41% lower |
+
+Each row uses the same test for both builds. Tests differ between models, so compare within a row. Figures are
+from the model cards on Hugging Face, which describe each test.
+
+- **Standard** means the same bits in every layer. For Qwen3.6-35B-A3B 4-bit, 2.5-bit and 2-bit it is a simple mix of
+  bits with the same total size.
+- † Measured on chat replies. The 2.5-bit Gemma 4 31B build was also tuned by distillation from the original.
+- ‡ Compared with Thinking Machines' own code.
+
+LayerFit has 115 MLX builds across 37 models, including fine-tunes that reuse the recipe of their base model:
+[all LayerFit builds](https://huggingface.co/models?author=netprojects&search=LayerFit).
