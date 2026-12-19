@@ -18,7 +18,7 @@ This repository documents the method. Our scripts and tuned settings are not pub
 
 At the same file size, stay closer to the original model. Every LayerFit build is scored against the
 original. A GGUF file carries the LayerFit name only if it scores clearly better than our standard file
-of the same size (at least 10% lower KL divergence on documents). Otherwise it is published under a
+of the same size (at least 5% lower KL divergence on documents). Otherwise it is published under a
 standard name.
 
 ## What we measure
