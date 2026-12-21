@@ -3,7 +3,7 @@
 LayerFit builds scored against the original model. Where a standard build is shown, it has the same
 size and was made from the same original weights. Gains vary by model and size.
 
-## Muse Glimmer 1.5 30B (LayerFit v3, December 2026)
+## Muse Glimmer 1.5 30B (LayerFit v3 and v3.1, December 2026)
 
 GGUF, same layout and size:
 
@@ -19,16 +19,31 @@ MLX:
 | Build | Size | Same next token, own answers | Same next token, documents |
 |---|---|---|---|
 | Standard 4-bit | 17.4 GB* | 90.8% | 84.5% |
-| **LayerFit v3 4-bit** | 17.4 GB | **93.1%** | **87.9%** |
+| **LayerFit v3.1 4-bit** | 17.4 GB | **94.0%** | **88.4%** |
 | **LayerFit v3 6-bit** | 24.3 GB | **98.1%** | **95.4%** |
-| **LayerFit v3 3-bit** | 13.9 GB | **85.5%** | **79.3%** |
+| **LayerFit v3.1 3-bit** | 13.9 GB | **88.2%** | **80.7%** |
+| **LayerFit v3.1 TCQ 3-bit** | 12.7 GB | **92.5%** | **85.6%** |
+| **LayerFit v3.1 TCQ 2.5-bit** | 10.8 GB | **89.0%** | **81.3%** |
+| **LayerFit v3.1 TCQ 2-bit** | 9.2 GB | **83.5%** | **76.6%** |
 
 \* Size with the same vision encoder as the LayerFit build. The language models are the same size, 15.7 GB.
 
 Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-6bit) ·
 [MLX 4-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-4bit) ·
 [MLX 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-3bit) ·
+[TCQ 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-3bit) ·
+[TCQ 2.5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2.5bit) ·
+[TCQ 2-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
+
+## Nemotron Labs Cascade 3 30B A3B (LayerFit v3.1 TCQ, December 2026)
+
+| Build | Size | Same next token, own answers | Same next token, documents | KL, documents |
+|---|---|---|---|---|
+| LayerFit 2.5-bit | 13.4 GB | 93.7% | 85.8% | 0.142 |
+| **LayerFit v3.1 TCQ 2.5-bit** | 11.4 GB | **94.1%** | **86.8%** | **0.114** |
+
+Build: [TCQ 2.5-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-LayerFit-TCQ-MLX-2.5bit)
 
 ## MLX builds made before v3
 

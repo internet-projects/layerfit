@@ -2,11 +2,12 @@
 
 LayerFit is the NetProjects method for making large models small enough to run on your own computer
 while keeping them close to the original. It is a work in progress that improves with each version.
-**The current version is v3 (December 2026).** See [CHANGELOG.md](CHANGELOG.md) for earlier versions and
+**The current version is v3.1 (December 2026).** See [CHANGELOG.md](CHANGELOG.md) for earlier versions and
 [RESULTS.md](RESULTS.md) for measured results.
 
 LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF for llama.cpp.
 They load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extra software.
+The smallest MLX builds, marked **TCQ**, bring their own decoder and load with `trust_remote_code`; see [LayerFit TCQ](#layerfit-tcq-2-to-4-bits).
 
 Most LayerFit builds so far are MLX, and new ones are added all the time:
 [all LayerFit builds](https://huggingface.co/models?author=netprojects&search=LayerFit). In every same-size comparison in
@@ -29,12 +30,12 @@ standard name.
   real use. All test text is kept separate from the text used to build the file.
 - Before every upload: smoke tests for text, code, tool calls, and images on vision models.
 
-## How LayerFit v3 works
+## How LayerFit v3.1 works
 
 1. **Start from the original weights.** Every build starts from the publisher's BF16 release, pinned
    to an exact revision.
-2. **Calibrate on sample text.** General text and code guide the quantization. For GGUF, the model's own
-   answers to chat prompts are added, so it matches real use.
+2. **Calibrate on sample text.** General text, code, several languages and the model's own answers to chat prompts guide the
+   quantization, so it matches real use.
 3. **Choose the layout.** MLX: bits per layer group, chosen by measured sensitivity and checked
    against a same-size uniform build. GGUF: per-tensor types follow Unsloth's published dynamic
    layouts where one exists.
@@ -47,18 +48,48 @@ standard name.
    errors.
 6. **Check every GGUF tensor.** On sample text held back from fitting, each tensor keeps whichever
    version scores best: standard rounding, GPTQ, refit, or the second pass.
-7. **Compare with the original** before publishing, as described above.
+7. **Tune the scales (MLX, 3-bit and 4-bit, and TCQ).** The rounded codes stay fixed. Their scales are trained for a short
+   time so that the build's next-token predictions move back towards the original's. Based on DWQ in Apple's mlx-lm.
+8. **Compare with the original** before publishing, as described above.
+
+## LayerFit TCQ: 2 to 4 bits
+
+TCQ is trellis-coded quantization. Normal rounding gives each weight its own code. A trellis codes
+weights together, as a path through a table, so the same number of bits describes them more
+precisely. That matters most in very small builds.
+
+- **Format:** the trellis format and rounding tool come from [Sushi](https://github.com/beamivalice/sushi) (MIT).
+- **Our part:** the sample text, layer-by-layer calibration, the scale tuning, and a decoder for plain MLX
+  that unpacks the weights on the GPU inside the multiply. It ships inside each model's repo.
+- **When to use it:** when memory is tight. Normal LayerFit is simpler and runs in more apps.
+
+### Where TCQ builds run
+
+| Builds | Run in |
+|---|---|
+| Muse Glimmer 1.5, full | MLX-VLM, with images; the 2-bit is also tested in oMLX |
+| Muse Glimmer 1.5, text only | mlx-lm for text; MLX-VLM with the vision add-on for images |
+| Nemotron Labs Cascade 3 | mlx-lm and oMLX |
+
+Each needs `trust_remote_code` switched on. For LM Studio, take a normal LayerFit MLX build; for Ollama, a GGUF file.
+
+### Text-only builds and the vision add-on
+
+For small Macs, some TCQ builds leave out the vision encoder and run text and tool calls in mlx-lm. The vision
+encoder is a separate [add-on](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Vision-MLX): open the same build in MLX-VLM, and the first image downloads and
+loads it. First builds: [2.5-bit text](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2.5bit-text) and [2-bit text](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit-text).
 
 ## What comes next
 
-LayerFit keeps growing. We are testing very small builds, around 2 bits per weight and below, with
-trellis and ternary formats. Methods that pass our same-size checks will join the recipe in a future
-version, and the [changelog](CHANGELOG.md) will say what each version adds.
+LayerFit keeps growing. Next are TCQ builds for more models and sizes below 2 bits. The
+[changelog](CHANGELOG.md) says what each version adds.
 
 ## Credits
 
 - GPTQ: Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh, "GPTQ: Accurate Post-Training
   Quantization for Generative Pre-trained Transformers", ICLR 2023.
+- Trellis format and rounding tool: Sushi, © 2026 Theinruj Toranavikrai and David Dalcu, MIT License. Not affiliated with Sushi.
+- Scale tuning: based on DWQ in Apple's mlx-lm, MIT License.
 - GGUF per-tensor layouts: Unsloth's dynamic quants. Not affiliated with Unsloth.
 - Formats and runtimes: MLX (Apple) and llama.cpp (ggml).
 
