@@ -67,8 +67,8 @@ precisely. That matters most in very small builds.
 
 | Builds | Run in |
 |---|---|
-| Muse Glimmer 1.5, full | MLX-VLM, with images; the 2-bit is also tested in oMLX |
-| Muse Glimmer 1.5, text only | mlx-lm for text; MLX-VLM with the vision add-on for images |
+| Muse Glimmer 1.5, full | MLX-VLM, with images; the 3-bit and 2-bit also in oMLX |
+| Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
 
 Each needs `trust_remote_code` switched on. For LM Studio, take a normal LayerFit MLX build; for Ollama, a GGUF file.
