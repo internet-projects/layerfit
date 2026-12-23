@@ -2,7 +2,13 @@
 
 - **Next (in testing):** TCQ for more models, and sizes below 2 bits.
 
-- **v3.1, December 2026 (current):** LayerFit TCQ, a trellis format for 2 to 4 bits with its own MLX
+- **v4.1, December 2026 (current):** TCQ at 3 bits too: every 3-bit build is also made as TCQ, and the TCQ
+  build is published when it stays closer to the original; the normal 3-bit stays online. Loop-aware fitting for
+  looped models, where shared layers are fitted on every pass. First model: Nemotron Labs Dory 2.0 4B.
+- **v4, December 2026:** a paired statistical check for every same-size comparison, and a check that
+  calibration reaches every expert in mixture-of-experts models.
+
+- **v3.1, December 2026:** LayerFit TCQ, a trellis format for 2 to 4 bits with its own MLX
   decoder, also for mixture-of-experts models; text-only builds with a vision add-on; broader sample text for MLX; scale tuning after rounding. First models: Muse Glimmer 1.5 30B
   and Nemotron Labs Cascade 3 30B A3B.
 

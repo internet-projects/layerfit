@@ -2,7 +2,7 @@
 
 LayerFit is the NetProjects method for making large models small enough to run on your own computer
 while keeping them close to the original. It is a work in progress that improves with each version.
-**The current version is v3.1 (December 2026).** See [CHANGELOG.md](CHANGELOG.md) for earlier versions and
+**The current version is v4.1 (December 2026).** See [CHANGELOG.md](CHANGELOG.md) for earlier versions and
 [RESULTS.md](RESULTS.md) for measured results.
 
 LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF for llama.cpp.
@@ -33,7 +33,7 @@ standard name.
   real use. All test text is kept separate from the text used to build the file.
 - Before every upload: smoke tests for text, code, tool calls, and images on vision models.
 
-## How LayerFit v3.1 works
+## How LayerFit v4.1 works
 
 1. **Start from the original weights.** Every build starts from the publisher's BF16 release, pinned
    to an exact revision.
@@ -53,7 +53,9 @@ standard name.
    version scores best: standard rounding, GPTQ, refit, or the second pass.
 7. **Tune the scales (MLX, 3-bit and 4-bit, and TCQ).** The rounded codes stay fixed. Their scales are trained for a short
    time so that the build's next-token predictions move back towards the original's. Based on DWQ in Apple's mlx-lm.
-8. **Compare with the original** before publishing, as described above.
+8. **Looped models.** Where the same layers run several times in a row (Nemotron Labs Dory 2.0), they are
+   fitted on every pass through the loop, using sample text run at 2 and at 4 loops.
+9. **Compare with the original** before publishing, as described above.
 
 ## LayerFit TCQ: 2 to 4 bits
 
@@ -65,6 +67,10 @@ precisely. That matters most in very small builds.
 - **Our part:** the sample text, layer-by-layer calibration, the scale tuning, and a decoder for plain MLX
   that unpacks the weights on the GPU inside the multiply. It ships inside each model's repo.
 - **When to use it:** when memory is tight. Normal LayerFit is simpler and runs in more apps.
+- **3-bit:** since v4.1, every 3-bit LayerFit build is also made as TCQ 3-bit, and the TCQ build is published
+  when it stays closer to the original (lower KL on held-back text). The normal LayerFit 3-bit stays online
+  as the build that needs no extra decoder. Example, Nemotron Labs Dory 2.0 4B: [TCQ 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-3bit)
+  (1.75 GB) has KL 0.114, against 0.266 for [LayerFit 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-3bit) (1.91 GB). It decodes about 20% slower.
 
 ### Where TCQ builds run
 
@@ -73,6 +79,7 @@ precisely. That matters most in very small builds.
 | Muse Glimmer 1.5, full | MLX-VLM, with images; the 3-bit and 2-bit also in oMLX |
 | Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
+| Nemotron Labs Dory 2.0 | mlx-lm |
 
 Each needs `trust_remote_code` switched on. For LM Studio, take a normal LayerFit MLX build; for Ollama, a GGUF file.
 
