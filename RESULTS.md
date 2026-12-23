@@ -36,7 +36,22 @@ Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Laye
 [TCQ 2-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
 
-## Nemotron Labs Cascade 3 30B A3B (LayerFit v3.1 TCQ, December 2026)
+## Nemotron Labs Cascade 3 30B A3B (LayerFit v3.1 and TCQ, December 2026)
+
+GGUF, same layout and size:
+
+| File | Size | KL, documents | KL, own answers | Same next token, documents | Same next token, own answers |
+|---|---|---|---|---|---|
+| Q4_K_XL, standard | 22.8 GB | 0.0543 | 0.0230 | 90.3% | 95.4% |
+| **Q4_K_XL, LayerFit** | 22.8 GB | **0.0321** (−41%) | **0.0140** (−39%) | **92.2%** | **96.7%** |
+| IQ4_NL, standard | 18.0 GB | 0.1180 | 0.0494 | 85.4% | 93.2% |
+| **IQ4_NL, LayerFit** | 18.0 GB | **0.0695** (−41%) | **0.0250** (−49%) | **89.2%** | **95.2%** |
+| **Q2_0_M, LayerFit** | 13.8 GB | **0.1866** (−80%) | **0.0749** (−84%) | **82.1%** | **92.3%** |
+
+The Q2_0_M standard file with the same layout scores 60.6% and 80.4% same next token. The LayerFit
+Q2_0_L (16.0 GB) and Q2_0 (9.7 GB) files are on the [GGUF page](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-GGUF).
+
+MLX:
 
 | Build | Size | Same next token, own answers | Same next token, documents | KL, documents |
 |---|---|---|---|---|

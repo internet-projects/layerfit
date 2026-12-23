@@ -9,8 +9,11 @@ LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF f
 They load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extra software.
 The smallest MLX builds, marked **TCQ**, bring their own decoder and load with `trust_remote_code`; see [LayerFit TCQ](#layerfit-tcq-2-to-4-bits).
 
-Most LayerFit builds so far are MLX, and new ones are added all the time:
-[all LayerFit builds](https://huggingface.co/models?author=netprojects&search=LayerFit). In every same-size comparison in
+LayerFit GGUF files so far: [Muse Glimmer 1.5 30B](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
+(LayerFit files from IQ2_XXS to Q5_K_M) and [Nemotron Labs Cascade 3 30B A3B](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-GGUF)
+(LayerFit files from Q2_0 to Q4_K_XL). Each one has `LayerFit` in its file name; the other files in those repos are standard.
+MLX builds have `LayerFit` in the repo name. New builds are added all the time:
+[all LayerFit builds](https://huggingface.co/collections/netprojects/layerfit-mlx-builds-6b0ad24ace6f450872d036e5). In every same-size comparison in
 [RESULTS.md](RESULTS.md), LayerFit stayed closer to the original than the standard build.
 
 This repository documents the method. Our scripts and tuned settings are not public.
