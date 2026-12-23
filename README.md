@@ -70,7 +70,7 @@ precisely. That matters most in very small builds.
 - **3-bit:** since v4.1, every 3-bit LayerFit build is also made as TCQ 3-bit, and the TCQ build is published
   when it stays closer to the original (lower KL on held-back text). The normal LayerFit 3-bit stays online
   as the build that needs no extra decoder. Example, Nemotron Labs Dory 2.0 4B: [TCQ 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-3bit)
-  (1.75 GB) has KL 0.114, against 0.266 for [LayerFit 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-3bit) (1.91 GB). It decodes about 20% slower.
+  (1.75 GB) has KL 0.114 at 2 loops (0.112 at 4), against 0.258 (0.266) for [LayerFit 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-3bit) (1.91 GB). It decodes about 20% slower.
 
 ### Where TCQ builds run
 

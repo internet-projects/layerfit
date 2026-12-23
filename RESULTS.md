@@ -67,10 +67,10 @@ MLX, scored at 2 and 4 loops on held-back documents:
 | Build | Size | KL, 2 / 4 loops | Same next token, 2 / 4 loops |
 |---|---|---|---|
 | 4-bit, standard | 2.42 GB | 0.081 / 0.079 | 86.9% / 87.3% |
-| **LayerFit 4-bit** | 2.40 GB | **0.051 / 0.050** (−37%) | **90.1% / 90.5%** |
+| **LayerFit 4-bit** | 2.40 GB | **0.051 / 0.050** (−37% vs standard 4-bit) | **90.1% / 90.5%** |
 | 3-bit, standard | 1.92 GB | 0.334 / 0.324 | 74.4% / 76.0% |
 | **LayerFit 3-bit** | 1.91 GB | **0.258 / 0.266** | **79.7% / 79.6%** |
-| **LayerFit TCQ 3-bit** | 1.75 GB | **0.114 / 0.112** (−66%) | **85.2% / 84.9%** |
+| **LayerFit TCQ 3-bit** | 1.75 GB | **0.114 / 0.112** (−66% vs standard 3-bit, −56% / −58% vs LayerFit 3-bit) | **85.2% / 84.9%** |
 | **LayerFit TCQ 2.5-bit** | 1.55 GB | **0.192 / 0.189** | **80.7% / 81.2%** |
 | **LayerFit TCQ 2-bit** | 1.36 GB | **0.350 / 0.344** | **75.2% / 75.7%** |
 
