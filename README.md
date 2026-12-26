@@ -33,7 +33,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 | Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
 | Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
 | Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Layer-by-layer calibration, scale tuning, support for mixture-of-experts models, and a decoder for plain MLX |
-| Tuning the scales against the original | DWQ in Apple's mlx-lm | Applied to TCQ, and to small GGUF files after they are quantized |
+| Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
 | Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
 
@@ -96,8 +96,8 @@ precisely. That matters most in very small builds. The QTIP paper showed it for 
 - **Format:** the trellis format and rounding tool come from [Sushi](https://github.com/beamivalice/sushi) (MIT).
 - **Our part:** the sample text, layer-by-layer calibration, the scale tuning, and a decoder for plain MLX
   that unpacks the weights on the GPU inside the multiply. It ships inside each model's repo.
-- **macOS 27:** every TCQ repo has the decoder fix for Metal 4.1 from
-  [barnabycarter](https://huggingface.co/barnabycarter).
+- **macOS 27:** every TCQ repo has the decoder fix for Metal 4.1. MLX fixed the same problem first
+  ([mlx#4594](https://github.com/ml-explore/mlx/pull/4594)), and [barnabycarter](https://huggingface.co/barnabycarter) brought the fix to our decoder.
 - **When to use it:** when memory is tight. Normal LayerFit is simpler and runs in more apps.
 - **3-bit:** since v4.1, every 3-bit LayerFit build is also made as TCQ 3-bit, and the TCQ build is published
   when it stays closer to the original (lower KL on held-back text). The normal LayerFit 3-bit stays online
@@ -140,15 +140,12 @@ LayerFit keeps growing. Next are TCQ builds for more models, and better small bu
 
 - Trellis format and rounding tool: [Sushi](https://github.com/beamivalice/sushi), © 2026 Theinruj Toranavikrai and David Dalcu, MIT License.
 - Scale tuning: based on DWQ in Apple's [mlx-lm](https://github.com/ml-explore/mlx-lm), MIT License.
-- Expert coverage and paired comparison: inspired by [FITQ](https://github.com/Morrowmake/fitq) by Morrowmake (Apache-2.0). The code is our own.
+- Expert coverage, paired comparison and, since v4.2, the tuning schedule for GGUF: inspired by [FITQ](https://github.com/Morrowmake/fitq) and FITQ 2.0
+  by Morrowmake (Apache-2.0). The code is our own.
 - GGUF layouts: [Unsloth](https://huggingface.co/unsloth)'s dynamic quants.
-- Part of the sample text: the calibration set of [oMLX](https://github.com/jundot/omlx) (Apache-2.0). The Qwen4 MLX
+- Part of the sample text: the calibration sets of [oMLX](https://github.com/jundot/omlx) and FITQ 2.0 (both Apache-2.0). The Qwen4 MLX
   builds also use oMLX's quantizer.
 - Formats, runtimes and the importance matrix: [MLX](https://github.com/ml-explore/mlx) (Apple) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (ggml).
-
-**Contributors**
-
-- [barnabycarter](https://huggingface.co/barnabycarter): the Metal 4.1 fix in the TCQ decoder.
 
 NetProjects is not affiliated with any of these projects.
 

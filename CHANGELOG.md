@@ -16,9 +16,10 @@ v1 and v2 are described from our build notes.
   weights of the base model and quantizes only the changed ones again.
 - **One best file per type.** When a better file replaces one of the same type, the older one moves to the
   `older-files` branch of its repo.
-- **TCQ on macOS 27.** A fix for Metal 4.1 is in the decoder of every TCQ repo. Thanks to
-  [barnabycarter](https://huggingface.co/barnabycarter), who found the problem and fixed it.
-- **Builds on:** DWQ in Apple's mlx-lm (scale tuning).
+- **TCQ on macOS 27.** A fix for Metal 4.1 is in the decoder of every TCQ repo. MLX fixed the same problem first
+  ([mlx#4594](https://github.com/ml-explore/mlx/pull/4594)); thanks to [barnabycarter](https://huggingface.co/barnabycarter), who brought the fix to our decoder.
+- **Builds on:** DWQ in Apple's mlx-lm (scale tuning) and FITQ 2.0 (part of the sample text, and ideas for the tuning
+  schedule).
 - **First builds:** Qwen4 35B A3B, LayerFit-Q3_K_XL (25 December) and LayerFit-Q2_K_XL (26 December), and the same two
   files with the Hermes, pi, OpenCode and omp adapters.
 
