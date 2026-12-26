@@ -3,16 +3,58 @@
 LayerFit builds scored against the original model. Where a standard build is shown, it has the same
 size and was made from the same original weights. Gains vary by model and size.
 
-## Muse Glimmer 1.5 30B (LayerFit v3 and v3.1, December 2026)
+## Qwen4 35B A3B (LayerFit v4.2, December 2026)
+
+GGUF, same layout and size before and after scale tuning. "Eight domains" is a mix of eight kinds of text, each with
+equal weight.
+
+| File | Size | KL, eight domains | KL, documents |
+|---|---|---|---|
+| **LayerFit-Q3_K_XL** | 30.9 GB | **0.0938** (−9.4%) | **0.1072** (−12.3%) |
+| **LayerFit-Q2_K_XL** | 28.0 GB | **0.1509** (−16.5%) | **0.1698** (−18.0%) |
+
+The model's own answers also moved closer: 16% lower KL for Q3_K_XL. For Q2_K_XL the difference there is within the
+noise of the test.
+
+The same files with an adapter, against our file of the same size without tuned scales:
+
+| Adapter | LayerFit-Q3_K_XL, KL on eight domains | LayerFit-Q2_K_XL, KL on eight domains |
+|---|---|---|
+| Hermes | 9.3% lower | 15.4% lower |
+| pi | 8.5% lower | 15.5% lower |
+| OpenCode | 9.9% lower | 15.5% lower |
+| omp | 9.1% lower | 16.5% lower |
+
+Builds: [Qwen4](https://huggingface.co/netprojects/Qwen4-35B-A3B-GGUF) ·
+[Hermes](https://huggingface.co/netprojects/Qwen4-35B-A3B-hermes-adapted-GGUF) ·
+[pi](https://huggingface.co/netprojects/Qwen4-35B-A3B-pi-adapted-GGUF) ·
+[OpenCode](https://huggingface.co/netprojects/Qwen4-35B-A3B-opencode-adapted-GGUF) ·
+[omp](https://huggingface.co/netprojects/Qwen4-35B-A3B-omp-adapted-GGUF)
+
+## Muse Glimmer 1.5 30B (LayerFit v3 to v4, December 2026)
 
 GGUF, same layout and size:
 
-| File | Size | KL, documents | KL, own answers | Same next token, own answers |
-|---|---|---|---|---|
-| Q4_K_XL, standard | 15.7 GB | 0.0275 | 0.0617 | 91.7% |
-| **Q4_K_XL, LayerFit v3** | 15.7 GB | **0.0223** (−19%) | **0.0427** (−31%) | **93.6%** |
-| Q3_K_XL, standard | 14.1 GB | 0.0433 | 0.0853 | 91.1% |
-| **Q3_K_XL, LayerFit v3** | 14.1 GB | **0.0387** (−11%) | **0.0579** (−32%) | **92.7%** |
+| File | Size | KL, documents | KL, own answers | Same next token, documents | Same next token, own answers |
+|---|---|---|---|---|---|
+| IQ2_XXS, standard | 10.7 GB | 0.1410 | 0.2853 | 85.9% | 83.3% |
+| **IQ2_XXS, LayerFit** | 10.7 GB | **0.1002** (−29%) | **0.1340** (−53%) | **88.3%** | **90.1%** |
+| IQ2_M, standard | 12.3 GB | 0.0842 | 0.1384 | 88.8% | 88.7% |
+| **IQ2_M, LayerFit** | 12.3 GB | **0.0709** (−16%) | **0.0977** (−29%) | **90.0%** | **91.5%** |
+| IQ3_XXS, standard | 13.1 GB | 0.0540 | 0.1082 | 90.3% | 90.2% |
+| **IQ3_XXS, LayerFit** | 13.1 GB | **0.0453** (−16%) | **0.0704** (−35%) | **92.0%** | **92.2%** |
+| Q3_K_XL, standard | 14.1 GB | 0.0433 | 0.0853 | 91.6% | 91.1% |
+| **Q3_K_XL, LayerFit** | 14.1 GB | **0.0387** (−11%) | **0.0579** (−32%) | **92.3%** | **92.7%** |
+| IQ4_XS, standard | 15.7 GB | 0.0246 | 0.0537 | 93.6% | 93.3% |
+| **IQ4_XS, LayerFit** | 15.7 GB | **0.0204** (−17%) | **0.0397** (−26%) | **94.8%** | **94.1%** |
+| Q4_K_XL, standard | 15.7 GB | 0.0275 | 0.0617 | 93.4% | 91.7% |
+| **Q4_K_XL, LayerFit** | 15.7 GB | **0.0223** (−19%) | **0.0427** (−31%) | **94.3%** | **93.6%** |
+| Q4_K_M, standard | 16.9 GB | 0.0220 | 0.0573 | 94.0% | 92.7% |
+| **Q4_K_M, LayerFit** | 16.9 GB | **0.0184** (−16%) | **0.0383** (−33%) | **94.8%** | **94.5%** |
+| Q5_K_M, standard | 18.5 GB | 0.0088 | 0.0272 | 96.5% | 95.8% |
+| **Q5_K_M, LayerFit** | 18.5 GB | **0.0070** (−20%) | **0.0186** (−32%) | **97.0%** | **96.0%** |
+
+"Standard" is the same layout with an importance matrix only.
 
 MLX:
 
@@ -20,8 +62,10 @@ MLX:
 |---|---|---|---|
 | Standard 4-bit | 17.4 GB* | 90.8% | 84.5% |
 | **LayerFit v3.1 4-bit** | 17.4 GB | **94.0%** | **88.4%** |
+| **LayerFit 5-bit** | 20.9 GB | **97.1%** | **92.9%** |
 | **LayerFit v3 6-bit** | 24.3 GB | **98.1%** | **95.4%** |
 | **LayerFit v3.1 3-bit** | 13.9 GB | **88.2%** | **80.7%** |
+| **LayerFit v3.1 TCQ 4-bit** | 16.2 GB | **96.0%** | **91.3%** |
 | **LayerFit v3.1 TCQ 3-bit** | 12.7 GB | **92.5%** | **85.6%** |
 | **LayerFit v3.1 TCQ 2.5-bit** | 10.8 GB | **89.0%** | **81.3%** |
 | **LayerFit v3.1 TCQ 2-bit** | 9.2 GB | **83.5%** | **76.6%** |
@@ -29,14 +73,16 @@ MLX:
 \* Size with the same vision encoder as the LayerFit build. The language models are the same size, 15.7 GB.
 
 Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-6bit) ·
+[MLX 5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-5bit) ·
 [MLX 4-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-4bit) ·
 [MLX 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-3bit) ·
+[TCQ 4-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-4bit) ·
 [TCQ 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-3bit) ·
 [TCQ 2.5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2.5bit) ·
 [TCQ 2-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
 
-## Nemotron Labs Cascade 3 30B A3B (LayerFit v3.1 and TCQ, December 2026)
+## Nemotron Labs Cascade 3 30B A3B (LayerFit v3 and v3.1, December 2026)
 
 GGUF, same layout and size:
 
@@ -57,8 +103,20 @@ MLX:
 |---|---|---|---|---|
 | LayerFit 2.5-bit | 13.4 GB | 93.7% | 85.8% | 0.142 |
 | **LayerFit v3.1 TCQ 2.5-bit** | 11.4 GB | **94.1%** | **86.8%** | **0.114** |
+| LayerFit 2-bit | 11.5 GB | 91.2% | 81.9% | 0.221 |
+| **LayerFit v3.1 TCQ 1.75-bit** | 9.1 GB | **91.8%** | **82.4%** | **0.208** |
 
-Build: [TCQ 2.5-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-LayerFit-TCQ-MLX-2.5bit)
+Builds: [TCQ 2.5-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-LayerFit-TCQ-MLX-2.5bit) ·
+[TCQ 1.75-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-LayerFit-TCQ-MLX-1.75bit)
+
+## Gemma 4 31B (LayerFit v3.1 TCQ, December 2026)
+
+| Build | Size | Same next token, own answers | Same next token, documents | KL, own answers | KL, documents |
+|---|---|---|---|---|---|
+| LayerFit 2.5-bit | 14.1 GB | 88.4% | 64.8% | 0.289 | 1.087 |
+| **LayerFit v3.1 TCQ 2.5-bit** | 11.1 GB | **89.7%** | **69.1%** | **0.243** | **0.928** |
+
+Build: [TCQ 2.5-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-2.5bit)
 
 ## Nemotron Labs Dory 2.0 4B (LayerFit v4.1 and TCQ, December 2026)
 

@@ -5,7 +5,24 @@ A new version adds to the earlier ones; builds already online stay valid. Measur
 [RESULTS.md](RESULTS.md), and full sources are in the [credits](README.md#credits). This page went online with v3;
 v1 and v2 are described from our build notes.
 
-## v4.1, 23 December 2026 (current)
+## v4.2, 26 December 2026 (current)
+
+**Small GGUF files of mixture-of-experts models get closer to the original at the same size.**
+
+- **Scale tuning for mixture-of-experts GGUF files.** After quantization, the block scales of the parts every token
+  passes through are tuned against the original model's predictions. The rounded codes, the format and the file size
+  stay the same, so the file still runs in standard llama.cpp.
+- **The gain carries over to fine-tunes.** Where an adapter changes only some of the weights, the build takes the tuned
+  weights of the base model and quantizes only the changed ones again.
+- **One best file per type.** When a better file replaces one of the same type, the older one moves to the
+  `older-files` branch of its repo.
+- **TCQ on macOS 27.** A fix for Metal 4.1 is in the decoder of every TCQ repo. Thanks to
+  [barnabycarter](https://huggingface.co/barnabycarter), who found the problem and fixed it.
+- **Builds on:** DWQ in Apple's mlx-lm (scale tuning).
+- **First builds:** Qwen4 35B A3B, LayerFit-Q3_K_XL (25 December) and LayerFit-Q2_K_XL (26 December), and the same two
+  files with the Hermes, pi, OpenCode and omp adapters.
+
+## v4.1, 23 December 2026
 
 **TCQ at 3 bits becomes standard, and looped models are supported.**
 
