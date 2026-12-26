@@ -1,20 +1,86 @@
 # LayerFit versions
 
-- **Next (in testing):** TCQ for more models, and sizes below 2 bits.
+One entry per version, newest first. Each entry says what is new, what it builds on and where it was first used.
+A new version adds to the earlier ones; builds already online stay valid. Measured results are in
+[RESULTS.md](RESULTS.md), and full sources are in the [credits](README.md#credits). This page went online with v3;
+v1 and v2 are described from our build notes.
 
-- **v4.1, December 2026 (current):** TCQ at 3 bits too: every 3-bit build is also made as TCQ, and the TCQ
-  build is published when it stays closer to the original; the normal 3-bit stays online. Loop-aware fitting for
-  looped models, where shared layers are fitted on every pass. First model: Nemotron Labs Dory 2.0 4B.
-- **v4, December 2026:** a paired statistical check for every same-size comparison, and a check that
-  calibration reaches every expert in mixture-of-experts models.
+## v4.1, 23 December 2026 (current)
 
-- **v3.1, December 2026:** LayerFit TCQ, a trellis format for 2 to 4 bits with its own MLX
-  decoder, also for mixture-of-experts models; text-only builds with a vision add-on; broader sample text for MLX; scale tuning after rounding. First models: Muse Glimmer 1.5 30B
-  and Nemotron Labs Cascade 3 30B A3B.
+**TCQ at 3 bits becomes standard, and looped models are supported.**
 
-- **v3, December 2026:** GPTQ error-feedback rounding; GGUF builds, with the model's own
-  answers in the calibration text, scale refit, a second pass and a per-tensor check. First model: Muse
-  Glimmer 1.5 30B.
-- **v2:** fitted rounding ranges, held-out checks, transfer of recipes to fine-tunes of the same base.
-- **v1:** bits per layer group chosen by measured sensitivity, compared with a standard build of the
-  same size.
+- **TCQ at 3 bits too.** Every 3-bit build is also made as TCQ, and the TCQ build is published when it stays closer to
+  the original. The normal 3-bit stays online for apps without the decoder.
+- **Loop-aware fitting.** In looped models, the shared layers are fitted on every pass through the loop.
+- **Builds on:** QTIP and Sushi (trellis), GPTQ (rounding).
+- **First model:** Nemotron Labs Dory 2.0 4B.
+
+## v4, 23 December 2026
+
+**Stricter comparisons, and better calibration for GGUF and for mixture-of-experts models.**
+
+- **Paired comparison.** Two builds of the same size are compared on the same passages, with a confidence interval, so
+  a difference that could be chance does not count as a gain.
+- **Expert coverage.** A check that the sample text reaches every expert of a mixture-of-experts model.
+- **Broader sample text for GGUF.** General text, code, several languages and the model's own answers, as in MLX since
+  v3.1.
+- **Builds on:** FITQ (the ideas behind the coverage check and the paired comparison; the code is ours).
+- **First builds:** Muse Glimmer 1.5 30B, LayerFit-Q5_K_M (23 December), then LayerFit-IQ4_XS and new versions of
+  LayerFit-IQ2_XXS and LayerFit-IQ3_XXS (24 December).
+
+## v3.2, 22 December 2026
+
+**Scale tuning comes to GGUF.**
+
+- **Scale tuning for very small GGUF files.** An optional last step for the smallest sizes. Until then it was used
+  only in MLX.
+- **The 5% rule is a guide.** A build that is better on both kinds of test text and passes every check can carry the LayerFit
+  name with a gain slightly under 5%.
+- **Builds on:** DWQ in Apple's mlx-lm.
+- **First build:** Muse Glimmer 1.5 30B, LayerFit-IQ2_XXS.
+
+## v3.1, 21 December 2026
+
+**LayerFit TCQ: smaller builds that stay closer to the original.**
+
+- **LayerFit TCQ.** A trellis format with our own decoder for plain MLX, also for mixture-of-experts models.
+- **Text-only builds with a vision add-on.** Less memory on small Macs, with images still possible in MLX-VLM.
+- **Broader sample text for MLX.** General text, code, several languages and the model's own answers.
+- **Scale tuning after rounding,** for low-bit MLX and TCQ.
+- **Builds on:** QTIP (the trellis idea), Sushi (format and rounding tool), DWQ in Apple's mlx-lm (scale tuning).
+- **First models:** Muse Glimmer 1.5 30B and Nemotron Labs Cascade 3 30B A3B (including a 1.75-bit build), then
+  Gemma 4 31B.
+
+## v3, 19 December 2026
+
+**Error-feedback rounding, and the first LayerFit GGUF files.**
+
+- **GPTQ rounding.** Each rounding error is passed on to the weights not yet rounded, so errors cancel instead of
+  adding up. Written directly in the MLX and GGUF formats.
+- **LayerFit for GGUF.** Scale refit, a second rounding pass, and a check that keeps the best version of each tensor.
+- **The model's own answers** become part of the GGUF sample text, which is closer to real use.
+- **Builds on:** GPTQ, llama.cpp's importance matrix, and Unsloth's dynamic layouts as the starting layout.
+- **First models:** Muse Glimmer 1.5 30B, then Nemotron Labs Cascade 3 30B A3B (GGUF).
+
+## v2, 26 November 2026
+
+**Fitted rounding, and one recipe for a whole family of models.**
+
+- **Fitted rounding ranges.** The range of each group is chosen by the error that matters, not by the largest weight.
+- **Held-out checks.** Test text is kept apart from the text used to make the build.
+- **Transfer to fine-tunes.** A recipe found on a base model is reused for fine-tunes of that model and checked again.
+- **Builds on:** the importance-matrix idea from llama.cpp, in MLX format.
+- **First builds:** Qwen3.8-27B (26 November), then its super-adapter, pi, Hermes and OpenCode versions (27 November).
+
+## v1, 22 November 2026
+
+**The first LayerFit builds, for MLX.**
+
+- **Bits where they matter.** Bits per layer group are chosen by measured sensitivity, instead of the same number
+  everywhere.
+- **Fair comparison.** Every build is compared with a standard build of the same size.
+- **First model:** Inkling 2 Mini, online under the LayerFit name since 26 November.
+
+## Next (in testing)
+
+TCQ builds for more models, and better small builds of mixture-of-experts models.
