@@ -39,9 +39,6 @@ LayerFit does not start from zero. It combines published ideas with our own work
 
 The full list, with authors and licenses, is under [Credits](#credits).
 
-**What is public:** the method, its sources, how we measure, and the results. **What stays private:** our scripts,
-the exact sample text and the tuned settings.
-
 ## The goal
 
 At the same file size, stay closer to the original model. Every LayerFit build is scored against the
