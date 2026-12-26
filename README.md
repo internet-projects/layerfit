@@ -122,6 +122,13 @@ For small Macs, some TCQ builds leave out the vision encoder and run text and to
 encoder is a separate [add-on](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Vision-MLX): open the same build in MLX-VLM, and the first image downloads and
 loads it. First builds: [2.5-bit text](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2.5bit-text) and [2-bit text](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit-text).
 
+## Related: ternary models at 1.75 bits
+
+Some models are released with weights that take only three values, such as PrismML's Ternary Bonsai, LoyalAI's Loyal 6GB
+and Microsoft's BitNet. They need no rounding, so they aren't LayerFit builds. Our open-source
+[mlx-ternary-pack](https://github.com/internet-projects/mlx-ternary-pack) stores them for MLX at 1.75 bits per weight, with every weight
+unchanged. LayerFit TCQ at 1.75 bits is for normal models, which have to be compressed.
+
 ## What comes next
 
 LayerFit keeps growing. Next are TCQ builds for more models, and better small builds of mixture-of-experts models. The
