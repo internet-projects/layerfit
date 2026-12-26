@@ -35,7 +35,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 | Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Layer-by-layer calibration, scale tuning, support for mixture-of-experts models, and a decoder for plain MLX |
 | Tuning the scales against the original | DWQ in Apple's mlx-lm | Applied to TCQ, and to small GGUF files after they are quantized |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
-| Mixed layouts for GGUF | Unsloth's dynamic quants | The starting layout only. The conversion, importance matrix, rounding and tuning are ours |
+| Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
 
 The full list, with authors and licenses, is under [Credits](#credits).
 
@@ -66,9 +66,10 @@ Not every build uses every step. The model and the size decide.
 2. **Calibrate on sample text.** General text, code, several languages and the model's own answers to chat
    prompts guide the quantization, so it matches real use.
 3. **Choose the layout.** MLX: bits per layer group, chosen by measured sensitivity and checked
-   against a same-size uniform build. GGUF: per-tensor types start from Unsloth's published dynamic
-   layouts where one exists. In mixture-of-experts models, the parts every token passes through keep more bits, and
-   the experts carry most of the compression.
+   against a same-size uniform build. GGUF: per-tensor types start from a published dynamic layout where one
+   exists. Where there is none, we start from the layout of a model with the same architecture, or make our own from
+   llama.cpp's standard types, and score it as a real file against the original. In mixture-of-experts models, the
+   parts every token passes through keep more bits, and the experts carry most of the compression.
 4. **Round with error feedback (GPTQ).** Weights are rounded one by one, and each rounding error is
    passed on to the weights not yet rounded, so errors cancel instead of adding up. Each layer is calibrated on
    inputs from the layers already quantized, so it corrects their errors.
