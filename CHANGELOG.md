@@ -5,7 +5,18 @@ A new version adds to the earlier ones; builds already online stay valid. Measur
 [RESULTS.md](RESULTS.md), and full sources are in the [credits](README.md#credits). This page went online with v3;
 v1 and v2 are described from our build notes.
 
-## v4.2, 26 December 2026 (current)
+## v4.3, 27 December 2026 (current)
+
+**Scale tuning now reaches the experts too. In the smallest mixture-of-experts files it gives the biggest gain from tuning so far.**
+
+- **The experts are tuned too.** v4.2 tuned the block scales of the parts every token passes through. The smallest files
+  round the experts hardest, so the experts' scales are now tuned in the same run, against the original model's predictions. The rounded codes, the format and the file size stay the same, and the file still runs in standard llama.cpp.
+- **What it brings.** KL on documents fell by 31% for the 9.7 GB file, 19% for the 13.8 GB file and 14% for the 16.0 GB file, at the same size.
+- **Builds on:** DWQ in Apple's mlx-lm (scale tuning) and FITQ 2.0 (part of the sample text, and ideas for the tuning
+  schedule).
+- **First builds:** Nemotron Labs Cascade 3 30B A3B, LayerFit-Q2_0, LayerFit-Q2_0_M and LayerFit-Q2_0_L.
+
+## v4.2, 26 December 2026
 
 **Small GGUF files of mixture-of-experts models get closer to the original at the same size.**
 

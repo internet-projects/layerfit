@@ -82,9 +82,17 @@ Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Laye
 [TCQ 2-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
 
-## Nemotron Labs Cascade 3 30B A3B (LayerFit v3 and v3.1, December 2026)
+## Nemotron Labs Cascade 3 30B A3B (LayerFit v3 to v4.3, December 2026)
 
-GGUF, same layout and size:
+GGUF, the same file before and after scale tuning with v4.3, which includes the experts. Size and layout are the same:
+
+| File | Size | KL, documents | KL, own answers | Same next token, documents |
+|---|---|---|---|---|
+| **LayerFit-Q2_0** | 9.7 GB | 0.3474 → **0.2394** (−31%) | 0.1563 → **0.1036** (−34%) | 75.7% → **80.3%** |
+| **LayerFit-Q2_0_M** | 13.8 GB | 0.1866 → **0.1517** (−19%) | 0.0749 → **0.0611** (−18%) | 82.1% → **83.8%** |
+| **LayerFit-Q2_0_L** | 16.0 GB | 0.1213 → **0.1047** (−14%) | 0.0425 → **0.0380** (−11%) | 86.1% → **86.9%** |
+
+GGUF against the standard file, same layout and size:
 
 | File | Size | KL, documents | KL, own answers | Same next token, documents | Same next token, own answers |
 |---|---|---|---|---|---|
@@ -92,10 +100,10 @@ GGUF, same layout and size:
 | **Q4_K_XL, LayerFit** | 22.8 GB | **0.0321** (−41%) | **0.0140** (−39%) | **92.2%** | **96.7%** |
 | IQ4_NL, standard | 18.0 GB | 0.1180 | 0.0494 | 85.4% | 93.2% |
 | **IQ4_NL, LayerFit** | 18.0 GB | **0.0695** (−41%) | **0.0250** (−49%) | **89.2%** | **95.2%** |
-| **Q2_0_M, LayerFit** | 13.8 GB | **0.1866** (−80%) | **0.0749** (−84%) | **82.1%** | **92.3%** |
+| **Q2_0_M, LayerFit** | 13.8 GB | **0.1517** (−84%) | **0.0611** (−87%) | **83.8%** | **93.0%** |
 
-The Q2_0_M standard file with the same layout scores 60.6% and 80.4% same next token. The LayerFit
-Q2_0_L (16.0 GB) and Q2_0 (9.7 GB) files are on the [GGUF page](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-GGUF).
+The Q2_0_M standard file with the same layout scores 60.6% and 80.4% same next token. All LayerFit
+files are on the [GGUF page](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-GGUF).
 
 MLX:
 

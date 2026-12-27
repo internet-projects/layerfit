@@ -2,7 +2,7 @@
 
 LayerFit is the NetProjects method for making large models small enough to run on your own computer
 while keeping them close to the original. It is a work in progress that improves with each version.
-**The current version is v4.2 (26 December 2026).** The [changelog](CHANGELOG.md) explains every version, and
+**The current version is v4.3 (27 December 2026).** The [changelog](CHANGELOG.md) explains every version, and
 [RESULTS.md](RESULTS.md) has the measured results.
 
 LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF for llama.cpp.
@@ -33,7 +33,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 | Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
 | Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
 | Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Layer-by-layer calibration, scale tuning, support for mixture-of-experts models, and a decoder for plain MLX |
-| Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized |
+| Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
 | Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
 
@@ -57,7 +57,7 @@ of the same repo, so the main page shows the best one.
   difference that could be chance does not count as a gain.
 - Before every upload: smoke tests for text, code, tool calls, and images on vision models.
 
-## How LayerFit v4.2 works
+## How LayerFit v4.3 works
 
 Not every build uses every step. The model and the size decide.
 
@@ -80,7 +80,8 @@ Not every build uses every step. The model and the size decide.
    keeps whichever version scores best.
 7. **Tune the scales.** The rounded codes, the format and the file size stay fixed. Only the scales are trained for a short time,
    so that the build's next-token predictions move back towards the original's. Used for low-bit MLX, for TCQ and
-   for small GGUF files. In mixture-of-experts GGUF files, only the parts every token passes through are tuned.
+   for small GGUF files. In mixture-of-experts GGUF files this always covers the parts every token passes through and,
+   since v4.3, the experts too where that helps.
 8. **Carry the gain over to fine-tunes.** Where an adapter changes only some of the weights, the build takes the tuned
    weights of the base model and quantizes only the changed ones again.
 9. **Looped models.** Where the same layers run several times in a row (Nemotron Labs Dory 2.0), they are
