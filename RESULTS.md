@@ -1,7 +1,15 @@
 # LayerFit results
 
-LayerFit builds scored against the original model. Where a standard build is shown, it has the same
-size and was made from the same original weights. Gains vary by model and size.
+LayerFit builds scored against the original model. Gains vary by model and size.
+
+**How to read the tables.** Each heading names the LayerFit version. A percentage means something only next to the
+build it was measured against:
+
+- **Uniform** (MLX): same size class, the same bits in every layer.
+- **Standard** (GGUF): same layout and size, made with an importance matrix only.
+- **Before tuning:** the same file without stage 4, which shows what tuning adds.
+
+The five stages and which build used which are in the [README](README.md#how-layerfit-works-five-stages).
 
 ## Qwen4 35B A3B (LayerFit v4.2, December 2026)
 
@@ -54,13 +62,11 @@ GGUF, same layout and size:
 | Q5_K_M, standard | 18.5 GB | 0.0088 | 0.0272 | 96.5% | 95.8% |
 | **Q5_K_M, LayerFit** | 18.5 GB | **0.0070** (−20%) | **0.0186** (−32%) | **97.0%** | **96.0%** |
 
-"Standard" is the same layout with an importance matrix only.
-
 MLX:
 
 | Build | Size | Same next token, own answers | Same next token, documents |
 |---|---|---|---|
-| Standard 4-bit | 17.4 GB* | 90.8% | 84.5% |
+| Uniform 4-bit | 17.4 GB* | 90.8% | 84.5% |
 | **LayerFit v3.1 4-bit** | 17.4 GB | **94.0%** | **88.4%** |
 | **LayerFit 5-bit** | 20.9 GB | **97.1%** | **92.9%** |
 | **LayerFit v3 6-bit** | 24.3 GB | **98.1%** | **95.4%** |
@@ -132,24 +138,25 @@ MLX, scored at 2 and 4 loops on held-back documents:
 
 | Build | Size | KL, 2 / 4 loops | Same next token, 2 / 4 loops |
 |---|---|---|---|
-| 4-bit, standard | 2.42 GB | 0.081 / 0.079 | 86.9% / 87.3% |
-| **LayerFit 4-bit** | 2.40 GB | **0.051 / 0.050** (−37% vs standard 4-bit) | **90.1% / 90.5%** |
-| 3-bit, standard | 1.92 GB | 0.334 / 0.324 | 74.4% / 76.0% |
+| 4-bit, uniform | 2.42 GB | 0.081 / 0.079 | 86.9% / 87.3% |
+| **LayerFit 4-bit** | 2.40 GB | **0.051 / 0.050** (−37% vs uniform 4-bit) | **90.1% / 90.5%** |
+| 3-bit, uniform | 1.92 GB | 0.334 / 0.324 | 74.4% / 76.0% |
 | **LayerFit 3-bit** | 1.91 GB | **0.258 / 0.266** | **79.7% / 79.6%** |
-| **LayerFit TCQ 3-bit** | 1.75 GB | **0.114 / 0.112** (−66% vs standard 3-bit, −56% / −58% vs LayerFit 3-bit) | **85.2% / 84.9%** |
+| **LayerFit TCQ 3-bit** | 1.75 GB | **0.114 / 0.112** (−66% vs uniform 3-bit, −56% / −58% vs LayerFit 3-bit) | **85.2% / 84.9%** |
 | **LayerFit TCQ 2.5-bit** | 1.55 GB | **0.192 / 0.189** | **80.7% / 81.2%** |
 | **LayerFit TCQ 2-bit** | 1.36 GB | **0.350 / 0.344** | **75.2% / 75.7%** |
 
-Percentages compare with the standard build of the same bit width. A standard 2-bit build of this model
-(1.41 GB) scores KL 2.42. Builds: [4-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-4bit) · [TCQ 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-3bit) ·
+Percentages compare with the uniform build of the same bit width. A uniform 2-bit build of this model
+(1.43 GB) scores KL 2.42. Builds: [4-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-4bit) · [TCQ 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-3bit) ·
 [3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-3bit) · [TCQ 2.5-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-2.5bit) · [TCQ 2-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-2bit)
 
 ## MLX builds made before v3
 
-Compared with a standard MLX build of the same size. LayerFit stayed closer to the original in every
+Compared with a uniform MLX build of the same size. These builds used no GPTQ, so their gains are not those of the
+current version. LayerFit stayed closer to the original in every
 comparison below; the median KL reduction is 41%.
 
-| Model | Size class | Standard, same next token | LayerFit, same next token | LayerFit KL |
+| Model | Size class | Uniform, same next token | LayerFit, same next token | LayerFit KL |
 |---|---|---|---|---|
 | Qwen3.8-27B | 4-bit | 92.7% | **94.0%** | 38% lower |
 | Qwen3.8-27B | 3-bit | 84.4% | **88.6%** | 38% lower |
@@ -194,7 +201,7 @@ comparison below; the median KL reduction is 41%.
 Each row uses the same test for both builds. Tests differ between models, so compare within a row. Figures are
 from the model cards on Hugging Face, which describe each test.
 
-- **Standard** means the same bits in every layer. For Qwen3.6-35B-A3B 4-bit, 2.5-bit and 2-bit it is a simple mix of
+- For Qwen3.6-35B-A3B 4-bit, 2.5-bit and 2-bit the comparison build is a simple mix of
   bits with the same total size.
 - † Measured on chat replies. The 2.5-bit Gemma 4 31B build was also tuned by distillation from the original.
 - ‡ Compared with Thinking Machines' own code.

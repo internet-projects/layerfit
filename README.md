@@ -1,7 +1,8 @@
 # LayerFit™
 
 LayerFit is the NetProjects method for making large models small enough to run on your own computer
-while keeping them close to the original. It is a work in progress that improves with each version.
+while keeping them close to the original. It works in five stages: prepare, allocate, round, tune and check.
+It is a work in progress that improves with each version.
 **The current version is v4.3 (27 December 2026).** The [changelog](CHANGELOG.md) explains every version, and
 [RESULTS.md](RESULTS.md) has the measured results.
 
@@ -24,28 +25,96 @@ Each one has `LayerFit` in its file name; the other files in those repos are sta
 in the repo name. New builds are added all the time:
 [all LayerFit builds](https://huggingface.co/collections/netprojects/layerfit-builds-6b0ad24ace6f450872d036e5).
 
-## Built on open research
+## How LayerFit works: five stages
 
-LayerFit does not start from zero. It combines published ideas with our own work, and we name the sources:
+Every build goes through the same stages in the same order. The format, the size and the model decide which
+variant is used at each stage. Stage 4 is used only where it helps, mainly in small builds.
 
-| Idea | Where it comes from | What LayerFit adds |
+| Stage | What happens | Variants |
 |---|---|---|
-| Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
-| Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
-| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Layer-by-layer calibration, scale tuning, support for mixture-of-experts models, and a decoder for plain MLX |
-| Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
-| Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
-| Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
+| **1. Prepare** | Take the original weights and the sample text | |
+| **2. Allocate** | Decide how many bits each part gets. This fixes the file size | Uniform, searched (MLX), or taken from a layout (GGUF) |
+| **3. Round** | Give every weight its code | GPTQ, or trellis codes (TCQ) for small MLX builds |
+| **4. Tune** | Train only the scales, against the original | Small builds only |
+| **5. Check** | Compare the finished file with the original | |
 
-The full list, with authors and licenses, is under [Credits](#credits).
+After stage 2 the file size no longer changes. Stages 3 and 4 only bring the build closer to the original.
 
-## The goal
+In our tests stage 3 gives most of the gain, and stage 4 adds most in the smallest files. Once GPTQ is used, a searched
+layout was not better than uniform bits on either model we tested.
 
-At the same file size, stay closer to the original model. Every LayerFit build is scored against the
-original. A GGUF file carries the LayerFit name only if it scores clearly better than our standard file
-of the same layout and size (as a guide, at least 5% lower KL divergence). Otherwise it is published under a
-standard name. When a better file replaces one of the same type, the older one moves to the `older-files` branch
-of the same repo, so the main page shows the best one.
+### 1. Prepare
+
+A build starts from the publisher's original release, pinned to an exact revision. This is BF16 unless the publisher
+ships only quantized weights. The sample text mixes general text, code, several languages and the model's own answers
+to chat prompts, so it matches real use. The text we test on is kept separate.
+
+### 2. Allocate
+
+- **Uniform:** the same bits in every layer.
+- **Searched (MLX):** we compress each part on its own, measure how much the output changes, and give more bits where it
+  matters most. The result is checked against a uniform build of the same size.
+- **Taken from a layout (GGUF):** we start from a published dynamic layout where one exists. Where there is none, we start
+  from the layout of a model with the same architecture, or make our own from llama.cpp's standard types, and score it as
+  a real file against the original.
+
+### 3. Round
+
+- **GPTQ** is the normal choice. Weights are rounded in order, and each rounding error is passed on to the weights not yet
+  rounded, so errors cancel instead of adding up. Each layer is calibrated on inputs from the layers already quantized.
+  In GGUF files the block scales are then refitted, GPTQ can run a second time on the new scales, and each tensor keeps
+  the version that scores best on text held back from fitting.
+- **TCQ** is for small MLX builds, from 1.75 to 4 bits. It codes weights together instead of one by one; see
+  [LayerFit TCQ](#layerfit-tcq-175-to-4-bits). At 3 bits we make both, and publish the TCQ build when it is closer to the
+  original.
+
+### 4. Tune
+
+The rounded codes, the format and the file size stay fixed. Only the scales are trained for a short time, so that the
+build's predictions move back towards the original's. Used for low-bit MLX, for TCQ and for small GGUF files.
+
+### 5. Check
+
+The finished file is scored against the original, next to a build of the same size, as described under
+[What we measure](#what-we-measure).
+
+### Three kinds of model that need something extra
+
+These add to a stage. They are not extra stages.
+
+- **Mixture-of-experts models.** Stage 1: we check that the sample text reaches every expert. Stage 2: the parts every
+  token passes through keep more bits, and the experts carry most of the compression. Stage 3: each expert is calibrated on
+  the tokens that reach it. Stage 4: in GGUF files the scales of the shared parts are tuned and, since v4.3, those of the
+  experts too where that helps.
+- **Looped models** (Nemotron Labs Dory 2.0). Stage 3 uses every pass through the loop, on text run at 2 and at 4 loops.
+- **Fine-tunes.** Where an adapter changes only some of the weights, the build takes the tuned weights of the base model
+  and quantizes only the changed ones again.
+
+## Which build used what
+
+LayerFit has improved with each version, so older builds did not go through everything above.
+
+| Builds | Version | 2. Allocate | 3. Round | 4. Tune |
+|---|---|---|---|---|
+| **MLX** | | | | |
+| Builds made before v3, such as Qwen3.8 27B | 1 to 2 | searched | each weight on its own | no, except Gemma 4 31B 2.5-bit |
+| Muse Glimmer 3 and 4-bit | 3.1 | uniform | GPTQ | yes |
+| Muse Glimmer 5 and 6-bit | 3 to 3.1 | uniform | GPTQ | no |
+| Muse Glimmer TCQ 2, 2.5 and 3-bit | 3.1 | uniform | TCQ | yes |
+| Muse Glimmer TCQ 4-bit | 3.1 | uniform | TCQ | no |
+| Gemma 4 31B TCQ 2.5-bit | 3.1 | uniform | TCQ | yes |
+| Cascade 3, 2 and 2.5-bit | 3 | experts low, rest 8-bit | GPTQ | no |
+| Cascade 3 TCQ | 3.1 | experts low, rest 8-bit | TCQ | no |
+| Dory 2.0, 3 and 4-bit | 4 to 4.1 | searched | GPTQ, every loop pass | no |
+| Dory 2.0 TCQ | 4 to 4.1 | uniform | TCQ, every loop pass | no |
+| **GGUF** | | | | |
+| Muse Glimmer IQ2_XXS | 4 | Unsloth's layout | GPTQ | yes |
+| Muse Glimmer, other sizes | 3 to 4 | Unsloth's layout; llama.cpp's for Q4_K_M | GPTQ | no |
+| Cascade 3 Q4_K_XL and IQ4_NL | 3 | sister model's layout; llama.cpp's for IQ4_NL | GPTQ | no |
+| Cascade 3 Q2_0, Q2_0_M and Q2_0_L | 4.3 | our own layout | GPTQ | yes, experts too |
+| Qwen4 Q2_K_XL and Q3_K_XL | 4.2 | Unsloth's layout, shared parts 8-bit | importance matrix | yes, shared parts |
+
+The model card of each build has the details.
 
 ## What we measure
 
@@ -57,36 +126,17 @@ of the same repo, so the main page shows the best one.
   difference that could be chance does not count as a gain.
 - Before every upload: smoke tests for text, code, tool calls, and images on vision models.
 
-## How LayerFit v4.3 works
+Our results compare a build with one of three things. A percentage means something only next to the one it was
+measured against:
 
-Not every build uses every step. The model and the size decide.
+- **Uniform:** same size, the same bits in every layer (MLX).
+- **Standard file:** same layout and size, made with an importance matrix only (GGUF).
+- **Before a stage:** the same build without that stage, which shows what the stage adds.
 
-1. **Start from the original weights.** Every build starts from the publisher's BF16 release, pinned
-   to an exact revision.
-2. **Calibrate on sample text.** General text, code, several languages and the model's own answers to chat
-   prompts guide the quantization, so it matches real use.
-3. **Choose the layout.** MLX: bits per layer group, chosen by measured sensitivity and checked
-   against a same-size uniform build. GGUF: per-tensor types start from a published dynamic layout where one
-   exists. Where there is none, we start from the layout of a model with the same architecture, or make our own from
-   llama.cpp's standard types, and score it as a real file against the original. In mixture-of-experts models, the
-   parts every token passes through keep more bits, and the experts carry most of the compression.
-4. **Round with error feedback (GPTQ).** Weights are rounded one by one, and each rounding error is
-   passed on to the weights not yet rounded, so errors cancel instead of adding up. Each layer is calibrated on
-   inputs from the layers already quantized, so it corrects their errors.
-5. **Cover every expert.** In a mixture-of-experts model, each token reaches only a few experts. We check that the
-   sample text reaches all of them.
-6. **Refit and check every GGUF tensor.** After rounding, the block scales are refitted against the real
-   output error, and GPTQ can run a second time on the new scales. On sample text held back from fitting, each tensor
-   keeps whichever version scores best.
-7. **Tune the scales.** The rounded codes, the format and the file size stay fixed. Only the scales are trained for a short time,
-   so that the build's next-token predictions move back towards the original's. Used for low-bit MLX, for TCQ and
-   for small GGUF files. In mixture-of-experts GGUF files this always covers the parts every token passes through and,
-   since v4.3, the experts too where that helps.
-8. **Carry the gain over to fine-tunes.** Where an adapter changes only some of the weights, the build takes the tuned
-   weights of the base model and quantizes only the changed ones again.
-9. **Looped models.** Where the same layers run several times in a row (Nemotron Labs Dory 2.0), they are
-   fitted on every pass through the loop, using sample text run at 2 and at 4 loops.
-10. **Compare with the original** before publishing, as described above.
+**When a file gets the LayerFit name.** A GGUF file carries the LayerFit name only if it scores clearly
+better than our standard file of the same layout and size (as a guide, at least 5% lower KL divergence). Otherwise it is published under a
+standard name. When a better file replaces one of the same type, the older one moves to the `older-files` branch
+of the same repo, so the main page shows the best one.
 
 ## LayerFit TCQ: 1.75 to 4 bits
 
@@ -122,6 +172,21 @@ Each needs `trust_remote_code` switched on. For LM Studio, take a normal LayerFi
 For small Macs, some TCQ builds leave out the vision encoder and run text and tool calls in mlx-lm. The vision
 encoder is a separate [add-on](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Vision-MLX): open the same build in MLX-VLM, and the first image downloads and
 loads it. First builds: [2.5-bit text](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2.5bit-text) and [2-bit text](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit-text).
+
+## Built on open research
+
+LayerFit does not start from zero. It combines published ideas with our own work, and we name the sources:
+
+| Idea | Where it comes from | What LayerFit adds |
+|---|---|---|
+| Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
+| Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
+| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Layer-by-layer calibration, scale tuning, support for mixture-of-experts models, and a decoder for plain MLX |
+| Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
+| Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
+| Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
+
+The full list, with authors and licenses, is under [Credits](#credits).
 
 ## Related: ternary models at 1.75 bits
 
