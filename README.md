@@ -145,8 +145,9 @@ weights together, as a path through a table, so the same number of bits describe
 precisely. That matters most in very small builds. The QTIP paper showed it for language models.
 
 - **Format:** the trellis format and rounding tool come from [Sushi](https://github.com/beamivalice/sushi) (MIT).
-- **Our part:** the sample text, layer-by-layer calibration, the scale tuning, and a decoder for plain MLX
-  that unpacks the weights on the GPU inside the multiply. It ships inside each model's repo.
+- **Our part:** our own sample text and builds for more models, and a decoder for plain MLX that unpacks the
+  weights on the GPU inside the multiply. It ships inside each model's repo. Sushi also offers calibration on
+  quantized layers, scale tuning for some models and mixture-of-experts support.
 - **macOS 27:** every TCQ repo has the decoder fix for Metal 4.1. MLX fixed the same problem first
   ([mlx#4594](https://github.com/ml-explore/mlx/pull/4594)), and [barnabycarter](https://huggingface.co/barnabycarter) brought the fix to our decoder.
 - **When to use it:** when memory is tight. Normal LayerFit is simpler and runs in more apps.
