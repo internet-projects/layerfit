@@ -9,7 +9,10 @@ It is a work in progress that improves with each version.
 LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF for llama.cpp.
 Most load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extra software. The Qwen4 MLX builds
 run in oMLX.
-The smallest MLX builds, marked **TCQ**, bring their own decoder and load with `trust_remote_code`; see [LayerFit TCQ](#layerfit-tcq-175-to-4-bits).
+
+**What TCQ is.** The smallest MLX builds are marked **TCQ**, trellis-coded quantization. Normal rounding gives each weight its own code. TCQ codes weights together, as a path through a table (a trellis), so the same number of bits describes them more precisely.
+The idea comes from the [QTIP](https://arxiv.org/abs/2406.11235) paper, and the format and rounding tool from [Sushi](https://github.com/beamivalice/sushi), whose rounding procedure follows [ExLlamaV3](https://github.com/turboderp-org/exllamav3).
+TCQ builds bring their own decoder and load with `trust_remote_code`: [how to run them](#where-tcq-builds-run), [more about TCQ](#layerfit-tcq-175-to-4-bits), [all credits](#credits).
 
 LayerFit GGUF files so far:
 
@@ -144,8 +147,9 @@ TCQ is trellis-coded quantization. Normal rounding gives each weight its own cod
 weights together, as a path through a table, so the same number of bits describes them more
 precisely. That matters most in very small builds. The QTIP paper showed it for language models.
 
-- **Format:** the trellis format and rounding tool come from [Sushi](https://github.com/beamivalice/sushi) (MIT).
-- **Our part:** our own sample text and builds for more models, and a decoder for plain MLX that unpacks the
+- **Format:** the trellis format and rounding tool come from [Sushi](https://github.com/beamivalice/sushi) (MIT), whose rounding procedure
+  follows [ExLlamaV3](https://github.com/turboderp-org/exllamav3) (MIT).
+- **Our part:** our own mix of sample text (its sources are under [Credits](#credits)), builds for more models, and a decoder for plain MLX that unpacks the
   weights on the GPU inside the multiply. It ships inside each model's repo. Sushi also offers calibration on
   quantized layers, scale tuning for some models and mixture-of-experts support.
 - **macOS 27:** every TCQ repo has the decoder fix for Metal 4.1. MLX fixed the same problem first
@@ -160,13 +164,29 @@ precisely. That matters most in very small builds. The QTIP paper showed it for 
 
 | Builds | Run in |
 |---|---|
-| Muse Glimmer 1.5, full | MLX-VLM, with images; the 3-bit and 2-bit also in oMLX |
+| Muse Glimmer 1.5, full | MLX-VLM, with images; also oMLX |
 | Gemma 4 31B | MLX-VLM, with images |
 | Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
 | Nemotron Labs Dory 2.0 | mlx-lm |
 
-Each needs `trust_remote_code` switched on. For LM Studio, take a normal LayerFit MLX build; for Ollama, a GGUF file.
+Each needs `trust_remote_code` switched on, and a Mac with Apple Silicon. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file.
+
+Text, in mlx-lm:
+
+```bash
+pip install mlx-lm
+mlx_lm.generate --model netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit-text --trust-remote-code --max-tokens 2048 --prompt "Explain how a hash map works."
+```
+
+Text and images, in MLX-VLM:
+
+```bash
+pip install -U "mlx-vlm>=0.8.6" torch torchvision
+mlx_vlm.generate --model netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit --trust-remote-code --max-tokens 2048 --image photo.jpg --prompt "What is in this picture?"
+```
+
+Both have a server with an OpenAI-style API: `mlx_lm.server` and `mlx_vlm.server`, with the same `--model` and `--trust-remote-code`.
 
 ### Text-only builds and the vision add-on
 
@@ -182,7 +202,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 |---|---|---|
 | Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
 | Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
-| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Our own calibration text and builds for more models, and a decoder that ships with each model for plain MLX |
+| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi, rounding procedure after ExLlamaV3 | Our own mix of calibration text, builds for more models, and a decoder that ships with each model for plain MLX |
 | Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
 | Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
@@ -209,10 +229,14 @@ LayerFit keeps growing. Next are TCQ builds for more models, and better small bu
   Quantization for Generative Pre-trained Transformers", ICLR 2023, [arXiv:2210.17323](https://arxiv.org/abs/2210.17323).
 - QTIP: Albert Tseng, Qingyao Sun, David Hou, Christopher De Sa, "QTIP: Quantization with Trellises and Incoherence
   Processing", NeurIPS 2024, [arXiv:2406.11235](https://arxiv.org/abs/2406.11235). The idea only; we use none of its code.
+- QuIP and QuIP#, the work QTIP builds on (rotating the weights before rounding, and the error feedback used with it):
+  Jerry Chee, Yaohui Cai, Volodymyr Kuleshov, Christopher De Sa, [arXiv:2307.13304](https://arxiv.org/abs/2307.13304);
+  Albert Tseng, Jerry Chee, Qingyao Sun, Volodymyr Kuleshov, Christopher De Sa, [arXiv:2402.04396](https://arxiv.org/abs/2402.04396).
 
 **Projects**
 
 - Trellis format and rounding tool: [Sushi](https://github.com/beamivalice/sushi), © 2026 Theinruj Toranavikrai and David Dalcu, MIT License.
+  Its rounding procedure follows [ExLlamaV3](https://github.com/turboderp-org/exllamav3) and the EXL3 format, © 2025 Turboderp, MIT License.
 - Scale tuning: based on DWQ in Apple's [mlx-lm](https://github.com/ml-explore/mlx-lm), MIT License.
 - Expert coverage, paired comparison and, since v4.2, the tuning schedule for GGUF: inspired by [FITQ](https://github.com/Morrowmake/fitq) and FITQ 2.0
   by Morrowmake (Apache-2.0). The code is our own.
