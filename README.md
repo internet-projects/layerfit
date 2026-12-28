@@ -103,7 +103,7 @@ LayerFit has improved with each version, so older builds did not go through ever
 | Builds made before v3, such as Qwen3.8 27B | 1 to 2 | searched | each weight on its own | no, except Gemma 4 31B 2.5-bit |
 | Muse Glimmer 3 and 4-bit | 3.1 | uniform | GPTQ | yes |
 | Muse Glimmer 5 and 6-bit | 3 to 3.1 | uniform | GPTQ | no |
-| Muse Glimmer TCQ 2, 2.5 and 3-bit | 3.1 | uniform | TCQ | yes |
+| Muse Glimmer TCQ 2, 2.5, 3 and 3.5-bit | 3.1 | uniform | TCQ | yes |
 | Muse Glimmer TCQ 4-bit | 3.1 | uniform | TCQ | no |
 | Gemma 4 31B TCQ 2.5-bit | 3.1 | uniform | TCQ | yes |
 | Cascade 3, 2 and 2.5-bit | 3 | experts low, rest 8-bit | GPTQ | no |
