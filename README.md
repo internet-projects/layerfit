@@ -165,10 +165,10 @@ precisely. That matters most in very small builds. The QTIP paper showed it for 
 | Builds | Run in |
 |---|---|
 | Muse Glimmer 1.5, full | MLX-VLM, with images; also oMLX |
-| Gemma 4 31B | MLX-VLM, with images |
+| Gemma 4 31B | MLX-VLM, with images; also oMLX |
 | Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
-| Nemotron Labs Dory 2.0 | mlx-lm |
+| Nemotron Labs Dory 2.0 | mlx-lm; the 3-bit also in oMLX |
 
 Each needs `trust_remote_code` switched on, and a Mac with Apple Silicon. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file. No Mac? Take a GGUF file, for llama.cpp or Ollama.
 
@@ -176,13 +176,13 @@ Text, in mlx-lm:
 
 ```bash
 pip install mlx-lm
-mlx_lm.generate --model netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit-text --trust-remote-code --max-tokens 2048 --prompt "Explain how a hash map works."
+mlx_lm.generate --model netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit-text --trust-remote-code --max-tokens 4096 --prompt "Explain how a hash map works."
 ```
 
 Text and images, in MLX-VLM:
 
 ```bash
-pip install -U "mlx-vlm>=0.8.6" torch torchvision
+pip install -U "mlx-vlm>=0.8.6"
 mlx_vlm.generate --model netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit --trust-remote-code --max-tokens 2048 --image photo.jpg --prompt "What is in this picture?"
 ```
 
