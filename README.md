@@ -170,7 +170,7 @@ precisely. That matters most in very small builds. The QTIP paper showed it for 
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
 | Nemotron Labs Dory 2.0 | mlx-lm |
 
-Each needs `trust_remote_code` switched on, and a Mac with Apple Silicon. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file.
+Each needs `trust_remote_code` switched on, and a Mac with Apple Silicon. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file. No Mac? Take a GGUF file, for llama.cpp or Ollama.
 
 Text, in mlx-lm:
 
