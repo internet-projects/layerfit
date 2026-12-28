@@ -181,7 +181,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 |---|---|---|
 | Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
 | Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
-| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Layer-by-layer calibration, scale tuning, support for mixture-of-experts models, and a decoder for plain MLX |
+| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi | Our own calibration text and builds for more models, and a decoder that ships with each model for plain MLX |
 | Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
 | Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
