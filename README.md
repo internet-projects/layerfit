@@ -104,7 +104,7 @@ LayerFit has improved with each version, so older builds did not go through ever
 | Muse Glimmer 5 and 6-bit | 3 to 3.1 | uniform | GPTQ | no |
 | Muse Glimmer TCQ 2, 2.5, 3 and 3.5-bit | 3.1 | uniform | TCQ | yes |
 | Muse Glimmer TCQ 4-bit | 3.1 | uniform | TCQ | no |
-| Gemma 4 31B TCQ 2.5-bit | 3.1 | uniform | TCQ | yes |
+| Gemma 4 31B TCQ 2.5, 3 and 4-bit | 3.1 | uniform | TCQ | yes |
 | Cascade 3, 2 and 2.5-bit | 3 | experts low, rest 8-bit | GPTQ | no |
 | Cascade 3 TCQ | 3.1 | experts low, rest 8-bit | TCQ | no |
 | Dory 2.0, 3 and 4-bit | 4 to 4.1 | searched | GPTQ, every loop pass | no |

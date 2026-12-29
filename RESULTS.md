@@ -128,9 +128,15 @@ Builds: [TCQ 2.5-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3
 | Build | Size | Same next token, own answers | Same next token, documents | KL, own answers | KL, documents |
 |---|---|---|---|---|---|
 | LayerFit 2.5-bit | 14.1 GB | 88.4% | 64.8% | 0.289 | 1.087 |
-| **LayerFit v3.1 TCQ 2.5-bit** | 11.1 GB | **89.7%** | **69.1%** | **0.243** | **0.928** |
+| **LayerFit v3.1 TCQ 4-bit** | 16.6 GB | **96.5%** | **85.3%** | **0.026** | **0.234** |
+| **LayerFit v3.1 TCQ 3-bit** | 13.0 GB | **93.4%** | **79.0%** | **0.101** | **0.391** |
+| **LayerFit v3.1 TCQ 2.5-bit** | 11.1 GB | **90.2%** | **73.7%** | **0.216** | **0.582** |
 
-Build: [TCQ 2.5-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-2.5bit)
+The 2.5-bit row is the build of 29 December 2026, which replaced the one of 22 December.
+
+Builds: [TCQ 4-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-4bit) ·
+[TCQ 3-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-3bit) ·
+[TCQ 2.5-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-2.5bit)
 
 ## Nemotron Labs Dory 2.0 4B (LayerFit v4.1 and TCQ, December 2026)
 
