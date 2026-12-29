@@ -10,9 +10,8 @@ LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF f
 Most load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extra software. The Qwen4 MLX builds
 run in oMLX.
 
-**What TCQ is.** The smallest MLX builds are marked **TCQ**, trellis-coded quantization. Normal rounding gives each weight its own code. TCQ codes weights together, as a path through a table (a trellis), so the same number of bits describes them more precisely.
-The idea comes from the [QTIP](https://arxiv.org/abs/2406.11235) paper, and the format and rounding tool from [Sushi](https://github.com/beamivalice/sushi), whose rounding procedure follows [ExLlamaV3](https://github.com/turboderp-org/exllamav3).
-TCQ builds bring their own decoder and load with `trust_remote_code`: [how to run them](#where-tcq-builds-run), [more about TCQ](#layerfit-tcq-175-to-4-bits), [all credits](#credits).
+**What TCQ is.** The smallest MLX builds are marked **TCQ**, trellis-coded quantization. It codes weights together instead of one by one, so a small build stays closer to the original.
+TCQ builds bring their own decoder and load with `trust_remote_code`: [how to run them](#where-tcq-builds-run), [how TCQ works](#layerfit-tcq-175-to-4-bits), [all credits](#credits).
 
 LayerFit GGUF files so far:
 
@@ -145,13 +144,13 @@ of the same repo, so the main page shows the best one.
 
 TCQ is trellis-coded quantization. Normal rounding gives each weight its own code. A trellis codes
 weights together, as a path through a table, so the same number of bits describes them more
-precisely. That matters most in very small builds. The QTIP paper showed it for language models.
+precisely. That matters most in very small builds.
 
-- **Format:** the trellis format and rounding tool come from [Sushi](https://github.com/beamivalice/sushi) (MIT), whose rounding procedure
-  follows [ExLlamaV3](https://github.com/turboderp-org/exllamav3) (MIT).
+The method goes back to 1990 (Marcellin and Fischer), and the [QTIP](https://arxiv.org/abs/2406.11235) paper brought it to
+language models. Our builds use the STQ format. The sources of the format, the tool and the ideas are under [Credits](#credits).
+
 - **Our part:** our own mix of sample text (its sources are under [Credits](#credits)), builds for more models, and a decoder for plain MLX that unpacks the
-  weights on the GPU inside the multiply. It ships inside each model's repo. Sushi also offers calibration on
-  quantized layers, scale tuning for some models and mixture-of-experts support.
+  weights on the GPU inside the multiply. It ships inside each model's repo.
 - **macOS 27:** every TCQ repo has the decoder fix for Metal 4.1. MLX fixed the same problem first
   ([mlx#4594](https://github.com/ml-explore/mlx/pull/4594)), and [barnabycarter](https://huggingface.co/barnabycarter) brought the fix to our decoder.
 - **When to use it:** when memory is tight. Normal LayerFit is simpler and runs in more apps.
@@ -202,7 +201,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 |---|---|---|
 | Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
 | Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
-| Trellis codes for very small builds | QTIP; format and rounding tool from Sushi, rounding procedure after ExLlamaV3 | Our own mix of calibration text, builds for more models, and a decoder that ships with each model for plain MLX |
+| Trellis codes for very small builds | Trellis-coded quantization (1990), QTIP, the STQ format | Our own mix of calibration text, builds for more models, and a decoder that ships with each model for plain MLX |
 | Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
 | Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
@@ -227,6 +226,8 @@ LayerFit keeps growing. Next are TCQ builds for more models, and better small bu
 
 - GPTQ: Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh, "GPTQ: Accurate Post-Training
   Quantization for Generative Pre-trained Transformers", ICLR 2023, [arXiv:2210.17323](https://arxiv.org/abs/2210.17323).
+- Trellis-coded quantization: Michael W. Marcellin, Thomas R. Fischer, "Trellis Coded Quantization of Memoryless and
+  Gauss-Markov Sources", IEEE Transactions on Communications 38(1), 1990, [doi:10.1109/26.46532](https://doi.org/10.1109/26.46532).
 - QTIP: Albert Tseng, Qingyao Sun, David Hou, Christopher De Sa, "QTIP: Quantization with Trellises and Incoherence
   Processing", NeurIPS 2024, [arXiv:2406.11235](https://arxiv.org/abs/2406.11235). The idea only; we use none of its code.
 - QuIP and QuIP#, the work QTIP builds on (rotating the weights before rounding, and the error feedback used with it):
@@ -235,8 +236,10 @@ LayerFit keeps growing. Next are TCQ builds for more models, and better small bu
 
 **Projects**
 
-- Trellis format and rounding tool: [Sushi](https://github.com/beamivalice/sushi), © 2026 Theinruj Toranavikrai and David Dalcu, MIT License.
+- STQ, the trellis format, and its rounding tool: [Sushi](https://github.com/beamivalice/sushi), © 2026 Theinruj Toranavikrai and David Dalcu, MIT License.
   Its rounding procedure follows [ExLlamaV3](https://github.com/turboderp-org/exllamav3) and the EXL3 format, © 2025 Turboderp, MIT License.
+  Sushi also offers calibration on quantized layers, scale tuning for some models and mixture-of-experts support.
+- Metal 4.1 (macOS 27) fix in our decoder: brought over by [barnabycarter](https://huggingface.co/barnabycarter), after [mlx#4594](https://github.com/ml-explore/mlx/pull/4594).
 - Scale tuning: based on DWQ in Apple's [mlx-lm](https://github.com/ml-explore/mlx-lm), MIT License.
 - Expert coverage, paired comparison and, since v4.2, the tuning schedule for GGUF: inspired by [FITQ](https://github.com/Morrowmake/fitq) and FITQ 2.0
   by Morrowmake (Apache-2.0). The code is our own.
