@@ -5,7 +5,25 @@ A new version adds to the earlier ones; builds already online stay valid. Measur
 [RESULTS.md](RESULTS.md), and full sources are in the [credits](README.md#credits). This page went online with v3;
 v1 and v2 are described from our build notes.
 
-## v4.3, 27 December 2026 (current)
+## v4.4, 29 December 2026 (current)
+
+**The sample text now starts the way the model expects, and new ideas face a harder test before they go in.**
+
+- **Start token in the sample text.** Many models always read a special start token first. We now check this for every
+  model, and if it does, every piece of sample text for rounding and tuning begins with it.
+- **Tuning speed chosen per size.** TCQ builds are tuned at more than one speed, and the untuned file stays a
+  candidate, so tuning can no longer make a good file worse.
+- **What it brings.** Together with a little extra weight on the first token, these changes lowered the KL of Gemma 4 31B TCQ 2.5-bit by 11.5% at the same size, on QuantMark's 210
+  test rows. In a short test on Muse Glimmer the start token made no difference.
+- **Harder tests for new ideas.** An idea is judged on kinds of text that are not in the sample text, and a gain under 5% needs a repeat
+  run. One idea that looked good on a few layers, a correction for the rounding errors of earlier layers, showed no
+  gain in larger tests, so it is not used.
+- **Builds on:** GPTQ, DWQ in Apple's mlx-lm (scale tuning), and earlier reports of the start-token problem
+  in GPTQ: GPTQModel issues 4393 and 4459, and the study
+  [The First Token Matters](https://github.com/mahathirmoon/sink-in-the-hessian).
+- **First builds:** Gemma 4 31B, LayerFit TCQ 2.5-bit, 3-bit and 4-bit.
+
+## v4.3, 27 December 2026
 
 **Scale tuning now reaches the experts too. In the smallest mixture-of-experts files it gives the biggest gain from tuning so far.**
 

@@ -123,14 +123,14 @@ MLX:
 Builds: [TCQ 2.5-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-LayerFit-TCQ-MLX-2.5bit) ·
 [TCQ 1.75-bit](https://huggingface.co/netprojects/Nemotron-Labs-Cascade-3-30B-A3B-LayerFit-TCQ-MLX-1.75bit)
 
-## Gemma 4 31B (LayerFit v3.1 TCQ, December 2026)
+## Gemma 4 31B (LayerFit v4.4 TCQ, December 2026)
 
 | Build | Size | Same next token, own answers | Same next token, documents | KL, own answers | KL, documents |
 |---|---|---|---|---|---|
 | LayerFit 2.5-bit | 14.1 GB | 88.4% | 64.8% | 0.289 | 1.087 |
-| **LayerFit v3.1 TCQ 4-bit** | 16.6 GB | **96.5%** | **85.3%** | **0.026** | **0.234** |
-| **LayerFit v3.1 TCQ 3-bit** | 13.0 GB | **93.4%** | **79.0%** | **0.101** | **0.391** |
-| **LayerFit v3.1 TCQ 2.5-bit** | 11.1 GB | **90.2%** | **73.7%** | **0.216** | **0.582** |
+| **LayerFit v4.4 TCQ 4-bit** | 16.6 GB | **96.5%** | **85.3%** | **0.026** | **0.234** |
+| **LayerFit v4.4 TCQ 3-bit** | 13.0 GB | **93.4%** | **79.0%** | **0.101** | **0.391** |
+| **LayerFit v4.4 TCQ 2.5-bit** | 11.1 GB | **90.2%** | **73.7%** | **0.216** | **0.582** |
 
 The 2.5-bit row is the build of 29 December 2026, which replaced the one of 22 December.
 
