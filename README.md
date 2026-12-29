@@ -66,7 +66,7 @@ to chat prompts, so it matches real use. The text we test on is kept separate.
   rounded, so errors cancel instead of adding up. Each layer is calibrated on inputs from the layers already quantized.
   In GGUF files the block scales are then refitted, GPTQ can run a second time on the new scales, and each tensor keeps
   the version that scores best on text held back from fitting.
-- **TCQ** is for small MLX builds, from 1.75 to 4 bits. It codes weights together instead of one by one; see
+- **TCQ** is for small MLX builds, from 1.75 to 4.5 bits. It codes weights together instead of one by one; see
   [LayerFit TCQ](#layerfit-tcq-175-to-4-bits). At 3 bits we make both, and publish the TCQ build when it is closer to the
   original.
 
@@ -104,6 +104,7 @@ LayerFit has improved with each version, so older builds did not go through ever
 | Muse Glimmer 5 and 6-bit | 3 to 3.1 | uniform | GPTQ | no |
 | Muse Glimmer TCQ 2, 2.5, 3 and 3.5-bit | 3.1 | uniform | TCQ | yes |
 | Muse Glimmer TCQ 4-bit | 3.1 | uniform | TCQ | no |
+| Muse Glimmer TCQ 4.5-bit | 4.4 | uniform | TCQ | yes |
 | Gemma 4 31B TCQ 2.5, 3 and 4-bit | 4.4 | uniform | TCQ | yes |
 | Cascade 3, 2 and 2.5-bit | 3 | experts low, rest 8-bit | GPTQ | no |
 | Cascade 3 TCQ | 3.1 | experts low, rest 8-bit | TCQ | no |
@@ -144,7 +145,8 @@ of the same repo, so the main page shows the best one.
 
 TCQ is trellis-coded quantization. Normal rounding gives each weight its own code. A trellis codes
 weights together, as a path through a table, so the same number of bits describes them more
-precisely. That matters most in very small builds.
+precisely. That matters most in very small builds. Above 4 bits the format uses a larger code table; the first such build is
+Muse Glimmer 4.5-bit.
 
 The method goes back to 1990 (Marcellin and Fischer), and the [QTIP](https://arxiv.org/abs/2406.11235) paper brought it to
 language models. Our builds use the STQ format. The sources of the format, the tool and the ideas are under [Credits](#credits).

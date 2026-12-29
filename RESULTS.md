@@ -71,7 +71,9 @@ MLX:
 | **LayerFit 5-bit** | 20.9 GB | **97.1%** | **92.9%** |
 | **LayerFit v3 6-bit** | 24.3 GB | **98.1%** | **95.4%** |
 | **LayerFit v3.1 3-bit** | 13.9 GB | **88.2%** | **80.7%** |
+| **LayerFit v4.4 TCQ 4.5-bit** | 17.4 GB | **97.0%** | **92.7%** |
 | **LayerFit v3.1 TCQ 4-bit** | 16.2 GB | **96.0%** | **91.3%** |
+| **LayerFit v3.1 TCQ 3.5-bit** | 14.3 GB | **94.2%** | **88.2%** |
 | **LayerFit v3.1 TCQ 3-bit** | 12.7 GB | **92.5%** | **85.6%** |
 | **LayerFit v3.1 TCQ 2.5-bit** | 10.8 GB | **89.0%** | **81.3%** |
 | **LayerFit v3.1 TCQ 2-bit** | 9.2 GB | **83.5%** | **76.6%** |
@@ -82,7 +84,9 @@ Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Laye
 [MLX 5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-5bit) ·
 [MLX 4-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-4bit) ·
 [MLX 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-MLX-3bit) ·
+[TCQ 4.5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-4.5bit) ·
 [TCQ 4-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-4bit) ·
+[TCQ 3.5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-3.5bit) ·
 [TCQ 3-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-3bit) ·
 [TCQ 2.5-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2.5bit) ·
 [TCQ 2-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit) ·
