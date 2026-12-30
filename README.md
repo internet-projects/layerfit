@@ -106,6 +106,7 @@ LayerFit has improved with each version, so older builds did not go through ever
 | Muse Glimmer TCQ 4-bit | 3.1 | uniform | TCQ | no |
 | Muse Glimmer TCQ 4.5-bit | 4.4 | uniform | TCQ | yes |
 | Gemma 4 31B TCQ 2.5, 3 and 4-bit | 4.4 | uniform | TCQ | yes |
+| Gemma 4 26B-A4B TCQ 2.5, 3, 3.5 and 4-bit | 4.4 | experts at the build's rate, attention and dense MLP at 4-bit | TCQ, each expert on its own tokens | yes |
 | Cascade 3, 2 and 2.5-bit | 3 | experts low, rest 8-bit | GPTQ | no |
 | Cascade 3 TCQ | 3.1 | experts low, rest 8-bit | TCQ | no |
 | Dory 2.0, 3 and 4-bit | 4 to 4.1 | searched | GPTQ, every loop pass | no |
@@ -166,7 +167,7 @@ language models. Our builds use the STQ format. The sources of the format, the t
 | Builds | Run in |
 |---|---|
 | Muse Glimmer 1.5, full | MLX-VLM, with images; also oMLX |
-| Gemma 4 31B | MLX-VLM, with images; also oMLX |
+| Gemma 4 31B and 26B-A4B | MLX-VLM, with images; also oMLX |
 | Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
 | Nemotron Labs Dory 2.0 | mlx-lm; the 3-bit also in oMLX |
