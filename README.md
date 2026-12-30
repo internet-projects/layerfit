@@ -168,6 +168,7 @@ language models. Our builds use the STQ format. The sources of the format, the t
 |---|---|
 | Muse Glimmer 1.5, full | MLX-VLM, with images; also oMLX |
 | Gemma 4 31B and 26B-A4B | MLX-VLM, with images; also oMLX |
+| Gemma 4 26B-A4B 2.5-bit, text only | mlx-lm, MLX-VLM and oMLX |
 | Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
 | Nemotron Labs Cascade 3 | mlx-lm and oMLX |
 | Nemotron Labs Dory 2.0 | mlx-lm; the 3-bit also in oMLX |
