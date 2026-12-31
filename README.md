@@ -219,6 +219,7 @@ mlx-tcq chat --model netprojects/Qwen3.8-27B-LayerFit-TCQ-MLX-2.5bit
   checks every one. On a MacBook Pro M5 Max, the Qwen3.8 27B 2.5-bit build writes code at 86 tokens per second instead of 44, and prose
   at 67. It takes about 2 GB more memory. The gain depends on the model; [all speeds](https://github.com/internet-projects/mlx-tcq#faster-with-a-drafter).
 - **Other formats too.** It also runs trellis models from other projects, in Sushi's STQ and in EXL3. FITQ 2.0 is experimental.
+- **Less memory for Qwen4.** Since version 0.2.1, Qwen4's large n-gram table stays on disk in most builds. With a 4-bit table that saves about 12 GB of memory.
 - **LayerFit builds it runs:** Gemma 4 31B and 26B-A4B, Muse Glimmer 1.5, Qwen3.8 27B and Nemotron Labs Cascade 3. Dory 2.0 and
   the text-only builds use the decoder in their own repo, as below.
 
