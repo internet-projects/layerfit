@@ -7,8 +7,8 @@ It is a work in progress that improves with each version.
 [RESULTS.md](RESULTS.md) has the measured results.
 
 LayerFit builds come in two formats: MLX for Macs with Apple Silicon, and GGUF for llama.cpp.
-Most load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extra software. The Qwen4 MLX builds
-run in oMLX.
+Most load in standard tools with no extra software: mlx-lm, MLX-VLM, oMLX, LM Studio or llama.cpp, depending on the build.
+For the Qwen4 MLX builds, use oMLX.
 
 **What TCQ is.** The smallest MLX builds are marked **TCQ**, trellis-coded quantization. It codes weights together instead of one by one, so a small build stays closer to the original.
 The easiest way to run them is [mlx-tcq](https://github.com/internet-projects/mlx-tcq), our small open source package for Macs: [how to run them](#where-tcq-builds-run), [how TCQ works](#layerfit-tcq-175-to-4-bits), [all credits](#credits).
@@ -45,8 +45,8 @@ variant is used at each stage. Stage 4 is used only where it helps, mainly at 4 
 
 After stage 2 the file size no longer changes. Stages 3 and 4 only bring the build closer to the original.
 
-In our tests stage 3 gives most of the gain, and stage 4 adds most in the smallest files. Once GPTQ is used, a searched
-layout was not better than uniform bits on either model we tested.
+In our tests stage 3 gives most of the gain, and stage 4 adds most in the smallest files. With GPTQ, simple
+uniform bits did at least as well as a searched layout on both models we tested.
 
 ### 1. Prepare
 
@@ -148,8 +148,8 @@ of the same repo, so the main page shows the best one.
 
 ## GPTQ in LayerFit
 
-GPTQ is the rounding method behind most LayerFit builds since v3. It is published work by Frantar and others
-([paper](https://arxiv.org/abs/2210.17323)), not ours. Our part is how we use it, in the MLX and GGUF formats.
+GPTQ is the rounding method behind most LayerFit builds since v3. It was created by Elias Frantar and
+others ([paper](https://arxiv.org/abs/2210.17323)), and LayerFit builds on it with its own way of fitting models in the MLX and GGUF formats.
 
 **The idea.** Normal rounding moves every weight to its nearest code and ignores the damage. GPTQ rounds the weights of a
 layer in order. After each step it adjusts the weights that are still free, so that the layer's output on real text stays as
@@ -176,9 +176,9 @@ close as it can. The file format does not change, so these builds run in standar
 
 "Same next token" is on the model's own answers. The full tables are in [RESULTS.md](RESULTS.md).
 
-**Where it did not help.** On Qwen4 35B A3B, GPTQ made each layer look better but the whole model worse in our tests. The Qwen4 GGUF files
-use an importance matrix and tuned scales. We also tried a correction for the errors of earlier layers and choosing the
-block scales during the rounding. Neither helped in our tests on large models, so neither is in the recipe.
+**Chosen by testing.** We keep what brings the whole model closer to the original. Qwen4 35B A3B stayed closer without GPTQ in our
+tests, and its GGUF files use an importance matrix and tuned scales. We also tested two additions to GPTQ on large models: a correction for the errors of
+earlier layers, and choosing the block scales during the rounding. The simpler recipe did as well, so we kept it.
 
 <a id="layerfit-tcq-175-to-4-bits"></a>
 
@@ -224,15 +224,15 @@ mlx-tcq chat --model netprojects/Qwen3.8-27B-LayerFit-TCQ-MLX-2.5bit
 
 ### Where TCQ builds run
 
-| Builds | Run in |
-|---|---|
-| Muse Glimmer 1.5, full | mlx-tcq and MLX-VLM, with images; also oMLX |
-| Gemma 4 31B and 26B-A4B | mlx-tcq and MLX-VLM, with images; also oMLX |
-| Gemma 4 26B-A4B 2.5-bit, text only | mlx-lm, MLX-VLM and oMLX |
-| Qwen3.8 27B | mlx-tcq and MLX-VLM, with images; also oMLX |
-| Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
-| Nemotron Labs Cascade 3 | mlx-tcq, mlx-lm and oMLX |
-| Nemotron Labs Dory 2.0 | mlx-lm; the 3-bit also in oMLX |
+| Builds | Text | Images |
+|---|---|---|
+| Muse Glimmer 1.5, full | mlx-tcq, MLX-VLM, oMLX | mlx-tcq, MLX-VLM |
+| Gemma 4 31B and 26B-A4B | mlx-tcq, MLX-VLM, oMLX | mlx-tcq, MLX-VLM |
+| Qwen3.8 27B | mlx-tcq, MLX-VLM, oMLX | mlx-tcq, MLX-VLM |
+| Nemotron Labs Cascade 3 | mlx-tcq, mlx-lm, oMLX | |
+| Nemotron Labs Dory 2.0 | mlx-lm; oMLX for the 3-bit | |
+| Gemma 4 26B-A4B 2.5-bit, text only | mlx-lm, MLX-VLM, oMLX | |
+| Muse Glimmer 1.5, text only | mlx-lm, oMLX | MLX-VLM, with the vision add-on |
 
 All need a Mac with Apple Silicon. Outside mlx-tcq, switch on `trust_remote_code`. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file. No Mac? Take a GGUF file, for llama.cpp or Ollama.
 
@@ -260,7 +260,7 @@ loads it. First builds: [2.5-bit text](https://huggingface.co/netprojects/Muse-G
 
 ## Built on open research
 
-LayerFit does not start from zero. It combines published ideas with our own work, and we name the sources:
+LayerFit combines the best published ideas we know with our own work. These are the sources:
 
 | Idea | Where it comes from | What LayerFit adds |
 |---|---|---|
