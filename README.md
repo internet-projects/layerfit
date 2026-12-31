@@ -107,7 +107,7 @@ LayerFit has improved with each version, so older builds did not go through ever
 | Muse Glimmer TCQ 4.5-bit | 4.4 | uniform | TCQ | yes |
 | Gemma 4 31B TCQ 2.5, 3 and 4-bit | 4.4 | uniform | TCQ | yes |
 | Gemma 4 26B-A4B TCQ 2.5, 3, 3.5 and 4-bit | 4.4 | experts at the build's rate, attention and dense MLP at 4-bit | TCQ, each expert on its own tokens | yes |
-| Qwen3.8 27B TCQ 2.5-bit | 4.4 | searched | TCQ | yes |
+| Qwen3.8 27B TCQ 4, 3 and 2.5-bit | 4.4 | searched | TCQ | yes |
 | Cascade 3, 2 and 2.5-bit | 3 | experts low, rest 8-bit | GPTQ | no |
 | Cascade 3 TCQ | 3.1 | experts low, rest 8-bit | TCQ | no |
 | Dory 2.0, 3 and 4-bit | 4 to 4.1 | searched | GPTQ, every loop pass | no |
