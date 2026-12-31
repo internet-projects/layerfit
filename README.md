@@ -11,7 +11,9 @@ Most load in standard tools (mlx-lm, mlx-vlm, LM Studio, llama.cpp) with no extr
 run in oMLX.
 
 **What TCQ is.** The smallest MLX builds are marked **TCQ**, trellis-coded quantization. It codes weights together instead of one by one, so a small build stays closer to the original.
-TCQ builds bring their own decoder and load with `trust_remote_code`: [how to run them](#where-tcq-builds-run), [how TCQ works](#layerfit-tcq-175-to-4-bits), [all credits](#credits).
+The easiest way to run them is [mlx-tcq](https://github.com/internet-projects/mlx-tcq), our small open source package for Macs: [how to run them](#where-tcq-builds-run), [how TCQ works](#layerfit-tcq-175-to-4-bits), [all credits](#credits).
+
+**What GPTQ is.** The other builds are mostly rounded with **GPTQ**, a published method that passes each rounding error on to the weights not yet rounded: [how LayerFit uses GPTQ](#gptq-in-layerfit).
 
 LayerFit GGUF files so far:
 
@@ -20,8 +22,9 @@ LayerFit GGUF files so far:
 - [Qwen4 35B A3B](https://huggingface.co/netprojects/Qwen4-35B-A3B-GGUF), Q2_K_XL and Q3_K_XL, also with the
   [Hermes](https://huggingface.co/netprojects/Qwen4-35B-A3B-hermes-adapted-GGUF),
   [pi](https://huggingface.co/netprojects/Qwen4-35B-A3B-pi-adapted-GGUF),
-  [OpenCode](https://huggingface.co/netprojects/Qwen4-35B-A3B-opencode-adapted-GGUF) and
-  [omp](https://huggingface.co/netprojects/Qwen4-35B-A3B-omp-adapted-GGUF) adapters
+  [OpenCode](https://huggingface.co/netprojects/Qwen4-35B-A3B-opencode-adapted-GGUF),
+  [omp](https://huggingface.co/netprojects/Qwen4-35B-A3B-omp-adapted-GGUF) and
+  [dsh](https://huggingface.co/netprojects/Qwen4-35B-A3B-dsh-adapted-GGUF) adapters
 
 Each one has `LayerFit` in its file name; the other files in those repos are standard. MLX builds have `LayerFit`
 in the repo name. New builds are added all the time:
@@ -30,14 +33,14 @@ in the repo name. New builds are added all the time:
 ## How LayerFit works: five stages
 
 Every build goes through the same stages in the same order. The format, the size and the model decide which
-variant is used at each stage. Stage 4 is used only where it helps, mainly in small builds.
+variant is used at each stage. Stage 4 is used only where it helps, mainly at 4 bits and below.
 
 | Stage | What happens | Variants |
 |---|---|---|
 | **1. Prepare** | Take the original weights and the sample text | |
 | **2. Allocate** | Decide how many bits each part gets. This fixes the file size | Uniform, searched (MLX), or taken from a layout (GGUF) |
 | **3. Round** | Give every weight its code | GPTQ, or trellis codes (TCQ) for small MLX builds |
-| **4. Tune** | Train only the scales, against the original | Small builds only |
+| **4. Tune** | Train only the scales, against the original | Mainly 4 bits and below |
 | **5. Check** | Compare the finished file with the original | |
 
 After stage 2 the file size no longer changes. Stages 3 and 4 only bring the build closer to the original.
@@ -65,7 +68,7 @@ to chat prompts, so it matches real use. The text we test on is kept separate.
 - **GPTQ** is the normal choice. Weights are rounded in order, and each rounding error is passed on to the weights not yet
   rounded, so errors cancel instead of adding up. Each layer is calibrated on inputs from the layers already quantized.
   In GGUF files the block scales are then refitted, GPTQ can run a second time on the new scales, and each tensor keeps
-  the version that scores best on text held back from fitting.
+  the version that scores best on text held back from fitting. More in [GPTQ in LayerFit](#gptq-in-layerfit).
 - **TCQ** is for small MLX builds, from 1.75 to 4.5 bits. It codes weights together instead of one by one; see
   [LayerFit TCQ](#layerfit-tcq-175-to-4-bits). At 3 bits we make both, and publish the TCQ build when it is closer to the
   original.
@@ -73,7 +76,7 @@ to chat prompts, so it matches real use. The text we test on is kept separate.
 ### 4. Tune
 
 The rounded codes, the format and the file size stay fixed. Only the scales are trained for a short time, so that the
-build's predictions move back towards the original's. Used for low-bit MLX, for TCQ and for small GGUF files.
+build's predictions move back towards the original's. Used for low-bit MLX, for TCQ and for some GGUF files of about 4 bits and below.
 
 ### 5. Check
 
@@ -115,7 +118,7 @@ LayerFit has improved with each version, so older builds did not go through ever
 | **GGUF** | | | | |
 | Muse Glimmer IQ2_XXS | 4 | Unsloth's layout | GPTQ | yes |
 | Muse Glimmer, other sizes | 3 to 4 | Unsloth's layout; llama.cpp's for Q4_K_M | GPTQ | no |
-| Cascade 3 Q4_K_XL and IQ4_NL | 3 | sister model's layout; llama.cpp's for IQ4_NL | GPTQ | no |
+| Cascade 3 Q4_K_XL and IQ4_NL | 3, tuned since 31 December | sister model's layout; llama.cpp's for IQ4_NL | GPTQ | yes, experts too |
 | Cascade 3 Q2_0, Q2_0_M and Q2_0_L | 4.3 | our own layout | GPTQ | yes, experts too |
 | Qwen4 Q2_K_XL and Q3_K_XL | 4.2 | Unsloth's layout, shared parts 8-bit | importance matrix | yes, shared parts |
 
@@ -143,7 +146,43 @@ better than our standard file of the same layout and size (as a guide, at least 
 standard name. When a better file replaces one of the same type, the older one moves to the `older-files` branch
 of the same repo, so the main page shows the best one.
 
-## LayerFit TCQ: 1.75 to 4 bits
+## GPTQ in LayerFit
+
+GPTQ is the rounding method behind most LayerFit builds since v3. It is published work by Frantar and others
+([paper](https://arxiv.org/abs/2210.17323)), not ours. Our part is how we use it, in the MLX and GGUF formats.
+
+**The idea.** Normal rounding moves every weight to its nearest code and ignores the damage. GPTQ rounds the weights of a
+layer in order. After each step it adjusts the weights that are still free, so that the layer's output on real text stays as
+close as it can. The file format does not change, so these builds run in standard apps.
+
+**What LayerFit does around it**
+
+- Each layer is fitted on the output of the layers already rounded, as it will be in the finished build.
+- The sample text mixes general text, code, several languages and the model's own answers. If the model
+  expects a start token, the text begins with it.
+- In GGUF files the block scales are fitted again after rounding, and each tensor keeps the version that does best on
+  text held back from fitting.
+- In mixture-of-experts models each expert is fitted on the tokens that reach it.
+
+**GPTQ or TCQ?** They are two ways to do stage 3. TCQ also passes its rounding errors on; what it adds is a finer code.
+
+| | GPTQ | TCQ |
+|---|---|---|
+| Formats | MLX and GGUF | MLX |
+| Runs in | standard apps, with no extra software | mlx-tcq, or an app that can load the decoder in the repo |
+| Best for | 4 bits and up, and any app | the closest build when memory is tight |
+| Muse Glimmer 1.5 30B, 4-bit | 17.4 GB, same next token 94.0% | 16.2 GB, same next token 96.0% |
+| Muse Glimmer 1.5 30B, 3-bit | 13.9 GB, same next token 88.2% | 12.7 GB, same next token 92.5% |
+
+"Same next token" is on the model's own answers. The full tables are in [RESULTS.md](RESULTS.md).
+
+**Where it did not help.** On Qwen4 35B A3B, GPTQ made each layer look better but the whole model worse in our tests. The Qwen4 GGUF files
+use an importance matrix and tuned scales. We also tried a correction for the errors of earlier layers and choosing the
+block scales during the rounding. Neither helped in our tests on large models, so neither is in the recipe.
+
+<a id="layerfit-tcq-175-to-4-bits"></a>
+
+## LayerFit TCQ: 1.75 to 4.5 bits
 
 TCQ is trellis-coded quantization. Normal rounding gives each weight its own code. A trellis codes
 weights together, as a path through a table, so the same number of bits describes them more
@@ -154,7 +193,7 @@ The method goes back to 1990 (Marcellin and Fischer), and the [QTIP](https://arx
 language models. Our builds use the STQ format. The sources of the format, the tool and the ideas are under [Credits](#credits).
 
 - **Our part:** our own mix of sample text (its sources are under [Credits](#credits)), builds for more models, and a decoder for plain MLX that unpacks the
-  weights on the GPU inside the multiply. It ships inside each model's repo.
+  weights on the GPU inside the multiply. It ships inside each model's repo, and as the open package [mlx-tcq](#mlx-tcq-one-command-for-tcq-builds).
 - **macOS 27:** every TCQ repo has the decoder fix for Metal 4.1. MLX fixed the same problem first
   ([mlx#4594](https://github.com/ml-explore/mlx/pull/4594)), and [barnabycarter](https://huggingface.co/barnabycarter) brought the fix to our decoder.
 - **When to use it:** when memory is tight. Normal LayerFit is simpler and runs in more apps.
@@ -163,21 +202,41 @@ language models. Our builds use the STQ format. The sources of the format, the t
   as the build that needs no extra decoder. Example, Nemotron Labs Dory 2.0 4B: [TCQ 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-TCQ-MLX-3bit)
   (1.75 GB) has KL 0.114 at 2 loops (0.112 at 4), against 0.258 (0.266) for [LayerFit 3-bit](https://huggingface.co/netprojects/Nemotron-Labs-Dory2.0-4B-LayerFit-MLX-3bit) (1.91 GB). It decodes about 20% slower.
 
+### mlx-tcq: one command for TCQ builds
+
+[mlx-tcq](https://github.com/internet-projects/mlx-tcq) is our open source package (MIT) for running trellis-coded models on Macs with Apple Silicon. It teaches
+[MLX-VLM](https://github.com/Blaizzy/mlx-vlm) to read them, so text, images, chat and an OpenAI-style server work with
+the usual options. The decoder is in the package, so the models run without `trust_remote_code`.
+
+With Python 3.10 or newer:
+
+```bash
+pip install git+https://github.com/internet-projects/mlx-tcq
+mlx-tcq chat --model netprojects/Qwen3.8-27B-LayerFit-TCQ-MLX-2.5bit
+```
+
+- **Faster with a drafter.** Add `--draft-model auto` (version 0.2 or newer). A small extra model guesses the next tokens and the build
+  checks every one. On a MacBook Pro M5 Max, the Qwen3.8 27B 2.5-bit build writes code at 86 tokens per second instead of 44, and prose
+  at 67. It takes about 2 GB more memory. The gain depends on the model; [all speeds](https://github.com/internet-projects/mlx-tcq#faster-with-a-drafter).
+- **Other formats too.** It also runs trellis models from other projects, in Sushi's STQ and in EXL3. FITQ 2.0 is experimental.
+- **LayerFit builds it runs:** Gemma 4 31B and 26B-A4B, Muse Glimmer 1.5, Qwen3.8 27B and Nemotron Labs Cascade 3. Dory 2.0 and
+  the text-only builds use the decoder in their own repo, as below.
+
 ### Where TCQ builds run
 
 | Builds | Run in |
 |---|---|
-| Muse Glimmer 1.5, full | MLX-VLM, with images; also oMLX |
-| Gemma 4 31B and 26B-A4B | MLX-VLM, with images; also oMLX |
+| Muse Glimmer 1.5, full | mlx-tcq and MLX-VLM, with images; also oMLX |
+| Gemma 4 31B and 26B-A4B | mlx-tcq and MLX-VLM, with images; also oMLX |
 | Gemma 4 26B-A4B 2.5-bit, text only | mlx-lm, MLX-VLM and oMLX |
-| Qwen3.8 27B | MLX-VLM, with images; also oMLX |
+| Qwen3.8 27B | mlx-tcq and MLX-VLM, with images; also oMLX |
 | Muse Glimmer 1.5, text only | mlx-lm and oMLX for text; MLX-VLM with the vision add-on for images |
-| Nemotron Labs Cascade 3 | mlx-lm and oMLX |
+| Nemotron Labs Cascade 3 | mlx-tcq, mlx-lm and oMLX |
 | Nemotron Labs Dory 2.0 | mlx-lm; the 3-bit also in oMLX |
 
-Each needs `trust_remote_code` switched on, and a Mac with Apple Silicon. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file. No Mac? Take a GGUF file, for llama.cpp or Ollama.
+All need a Mac with Apple Silicon. Outside mlx-tcq, switch on `trust_remote_code`. For LM Studio, take a normal LayerFit MLX build; for Ollama or llama.cpp, a GGUF file. No Mac? Take a GGUF file, for llama.cpp or Ollama.
 
-Text, in mlx-lm:
+Without mlx-tcq, text in mlx-lm:
 
 ```bash
 pip install mlx-lm
@@ -207,7 +266,7 @@ LayerFit does not start from zero. It combines published ideas with our own work
 |---|---|---|
 | Rounding with error feedback | GPTQ | Written directly in the MLX and GGUF formats, with refitted scales and a check of every GGUF tensor on held-back text |
 | Weighing each weight by its importance | llama.cpp's importance matrix | Our own sample text, including the model's own answers |
-| Trellis codes for very small builds | Trellis-coded quantization (1990), QTIP, the STQ format | Our own mix of calibration text, builds for more models, and a decoder that ships with each model for plain MLX |
+| Trellis codes for very small builds | Trellis-coded quantization (1990), QTIP, the STQ format | Our own mix of calibration text, builds for more models, and a decoder for plain MLX, inside each model's repo and in our open package mlx-tcq |
 | Tuning the scales against the original | DWQ in Apple's mlx-lm, with ideas from FITQ 2.0 for the tuning schedule | Applied to TCQ, and to small GGUF files after they are quantized, including the experts of mixture-of-experts models |
 | Making sure every expert is covered, and comparing builds in pairs | FITQ | Our own code, for MLX and GGUF |
 | Mixed layouts for GGUF | Unsloth's dynamic quants | Our own layouts where none exists. The conversion, importance matrix, rounding and tuning are ours |
@@ -252,6 +311,7 @@ LayerFit keeps growing. Next are TCQ builds for more models, and better small bu
 - GGUF layouts: [Unsloth](https://huggingface.co/unsloth)'s dynamic quants.
 - Part of the sample text: the calibration sets of [oMLX](https://github.com/jundot/omlx) and FITQ 2.0 (both Apache-2.0). The Qwen4 MLX
   builds also use oMLX's quantizer.
+- mlx-tcq runs on [MLX-VLM](https://github.com/Blaizzy/mlx-vlm). Its other formats and their licenses are listed in its [notice](https://github.com/internet-projects/mlx-tcq/blob/main/THIRD_PARTY_NOTICE).
 - Formats, runtimes and the importance matrix: [MLX](https://github.com/ml-explore/mlx) (Apple) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (ggml).
 
 NetProjects is not affiliated with any of these projects.

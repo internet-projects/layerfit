@@ -92,24 +92,28 @@ Builds: [MLX 6-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-Laye
 [TCQ 2-bit](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-LayerFit-TCQ-MLX-2bit) ·
 [GGUF](https://huggingface.co/netprojects/Muse-Glimmer-1.5-30B-GGUF)
 
-## Nemotron Labs Cascade 3 30B A3B (LayerFit v3 to v4.3, December 2026)
+## Nemotron Labs Cascade 3 30B A3B (LayerFit v3 to v4.4, December 2026)
 
-GGUF, the same file before and after scale tuning with v4.3, which includes the experts. Size and layout are the same:
+GGUF, the same file before and after scale tuning, which includes the experts since v4.3. Size and layout are the same:
 
 | File | Size | KL, documents | KL, own answers | Same next token, documents |
 |---|---|---|---|---|
 | **LayerFit-Q2_0** | 9.7 GB | 0.3474 → **0.2394** (−31%) | 0.1563 → **0.1036** (−34%) | 75.7% → **80.3%** |
 | **LayerFit-Q2_0_M** | 13.8 GB | 0.1866 → **0.1517** (−19%) | 0.0749 → **0.0611** (−18%) | 82.1% → **83.8%** |
 | **LayerFit-Q2_0_L** | 16.0 GB | 0.1213 → **0.1047** (−14%) | 0.0425 → **0.0380** (−11%) | 86.1% → **86.9%** |
+| **LayerFit-IQ4_NL** | 18.0 GB | 0.0695 → **0.0600** (−14%) | 0.0250 → **0.0218** (−13%) | 89.2% → **89.9%** |
+| **LayerFit-Q4_K_XL** | 22.8 GB | 0.0321 → **0.0313** (−3%) | 0.0140 → **0.0133** (−5%) | 92.2% → **92.4%** |
+
+The last two were tuned on 31 December 2026. Tuning gives less as the files get larger.
 
 GGUF against the standard file, same layout and size:
 
 | File | Size | KL, documents | KL, own answers | Same next token, documents | Same next token, own answers |
 |---|---|---|---|---|---|
 | Q4_K_XL, standard | 22.8 GB | 0.0543 | 0.0230 | 90.3% | 95.4% |
-| **Q4_K_XL, LayerFit** | 22.8 GB | **0.0321** (−41%) | **0.0140** (−39%) | **92.2%** | **96.7%** |
+| **Q4_K_XL, LayerFit** | 22.8 GB | **0.0313** (−42%) | **0.0133** (−42%) | **92.4%** | **96.7%** |
 | IQ4_NL, standard | 18.0 GB | 0.1180 | 0.0494 | 85.4% | 93.2% |
-| **IQ4_NL, LayerFit** | 18.0 GB | **0.0695** (−41%) | **0.0250** (−49%) | **89.2%** | **95.2%** |
+| **IQ4_NL, LayerFit** | 18.0 GB | **0.0600** (−49%) | **0.0218** (−56%) | **89.9%** | **95.4%** |
 | **Q2_0_M, LayerFit** | 13.8 GB | **0.1517** (−84%) | **0.0611** (−87%) | **83.8%** | **93.0%** |
 
 The Q2_0_M standard file with the same layout scores 60.6% and 80.4% same next token. All LayerFit
@@ -141,6 +145,32 @@ The 2.5-bit row is the build of 29 December 2026, which replaced the one of 22 D
 Builds: [TCQ 4-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-4bit) ·
 [TCQ 3-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-3bit) ·
 [TCQ 2.5-bit](https://huggingface.co/netprojects/gemma-4-31B-it-LayerFit-TCQ-MLX-2.5bit)
+
+## Gemma 4 26B-A4B (LayerFit v4.4 TCQ, December 2026)
+
+Scored with [QuantMark](https://kindlingai.github.io/quantmark/models/gemma4-26b/)'s tool on its 210 public rows, against Google's BF16
+release. We ran it ourselves; the results are on the QuantMark board as Community results, not yet verified by QuantMark.
+
+| Build | Download | Average bits | KL | Same next token | GSM8K, of 200 |
+|---|---|---|---|---|---|
+| **[TCQ 4-bit](https://huggingface.co/netprojects/gemma-4-26B-A4B-it-LayerFit-TCQ-MLX-4bit)** | 14.4 GB | 4.20 | **0.0432** | **92.8%** | 192 |
+| **[TCQ 3.5-bit](https://huggingface.co/netprojects/gemma-4-26B-A4B-it-LayerFit-TCQ-MLX-3.5bit)** | 12.6 GB | 3.62 | **0.0623** | **91.4%** | 194 |
+| **[TCQ 3-bit](https://huggingface.co/netprojects/gemma-4-26B-A4B-it-LayerFit-TCQ-MLX-3bit)** | 11.1 GB | 3.15 | **0.0929** | **89.6%** | 191 |
+| **[TCQ 2.5-bit](https://huggingface.co/netprojects/gemma-4-26B-A4B-it-LayerFit-TCQ-MLX-2.5bit)** | 9.9 GB | 2.77 | **0.1352** | **87.6%** | 191 |
+
+The 2.5-bit build also comes [without the vision encoder](https://huggingface.co/netprojects/gemma-4-26B-A4B-it-LayerFit-TCQ-MLX-2.5bit-text), at 8.8 GB.
+
+## Qwen3.8 27B (LayerFit v4.4 TCQ, December 2026)
+
+Scored the same way, with [QuantMark](https://kindlingai.github.io/quantmark/models/qwen38/)'s tool against Qwen's BF16 release. Also Community results, run by us.
+
+| Build | Download | Average bits | KL | Same next token | GSM8K, of 200 |
+|---|---|---|---|---|---|
+| **[TCQ 4-bit](https://huggingface.co/netprojects/Qwen3.8-27B-LayerFit-TCQ-MLX-4bit)** | 14.8 GB | 4.11 | **0.0126** | **94.3%** | 190 |
+| **[TCQ 3-bit](https://huggingface.co/netprojects/Qwen3.8-27B-LayerFit-TCQ-MLX-3bit)** | 11.7 GB | 3.21 | **0.0359** | **91.4%** | 193 |
+| **[TCQ 2.5-bit](https://huggingface.co/netprojects/Qwen3.8-27B-LayerFit-TCQ-MLX-2.5bit)** | 10.1 GB | 2.71 | **0.0713** | **88.2%** | 192 |
+
+These two tables use a different test from the other tables on this page, so don't compare their numbers across.
 
 ## Nemotron Labs Dory 2.0 4B (LayerFit v4.1 and TCQ, December 2026)
 

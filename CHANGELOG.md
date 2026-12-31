@@ -5,6 +5,19 @@ A new version adds to the earlier ones; builds already online stay valid. Measur
 [RESULTS.md](RESULTS.md), and full sources are in the [credits](README.md#credits). This page went online with v3;
 v1 and v2 are described from our build notes.
 
+## Since v4.4 (30 and 31 December 2026)
+
+**New builds and a package to run them. The recipe is still v4.4.**
+
+- **[mlx-tcq](https://github.com/internet-projects/mlx-tcq).** Our open source package runs LayerFit TCQ builds on Macs with one install and one command.
+  Version 0.1 came out on 30 December. Version 0.2, on 31 December, added drafters for faster text and models in EXL3 and more of Sushi's STQ packs.
+- **TCQ above 4 bits.** Muse Glimmer 1.5 30B TCQ 4.5-bit, with the larger code table and a 5-bit output head.
+- **More models in TCQ.** Gemma 4 26B-A4B at 2.5, 3, 3.5 and 4 bits, and Qwen3.8 27B at 2.5, 3 and 4 bits.
+- **Scale tuning in larger GGUF files.** Cascade 3 LayerFit-IQ4_NL and LayerFit-Q4_K_XL now have tuned scales, at the same size. KL on documents
+  fell by 14% and 3%.
+- **Docs.** The README has a section on [GPTQ in LayerFit](README.md#gptq-in-layerfit) and one on
+  [mlx-tcq](README.md#mlx-tcq-one-command-for-tcq-builds).
+
 ## v4.4, 29 December 2026 (current)
 
 **The sample text now starts the way the model expects, and new ideas face a harder test before they go in.**
